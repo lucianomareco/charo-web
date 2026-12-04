@@ -53,3 +53,6 @@ node_modules/
 *.db
 /media
 seed.log
+
+.vercel
+.env*.local
