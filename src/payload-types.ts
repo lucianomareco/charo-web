@@ -84,12 +84,18 @@ export interface Config {
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
-  fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
-  locale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('es' | 'en') | ('es' | 'en')[];
+  globals: {
+    home: Home;
+    site: Site;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    site: SiteSelect<false> | SiteSelect<true>;
+  };
+  locale: 'es' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -122,7 +128,7 @@ export interface UserAuthOperations {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -144,12 +150,14 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Site photos and videos. Upload JPG/PNG/WebP images or MP4 videos.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
-  alt: string;
+  id: number;
+  alt?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -161,13 +169,31 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -184,20 +210,20 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +233,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +256,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -276,6 +302,30 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +366,320 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  hero?: {
+    /**
+     * Ideal: 30–90 s, 1080p, under 40 MB. Starts muted; visitors unmute it with the button.
+     */
+    video?: (number | null) | Media;
+    poster?: (number | null) | Media;
+    tagline?: string | null;
+    location?: string | null;
+  };
+  bio?: {
+    heading?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    body?: string | null;
+    image?: (number | null) | Media;
+    stats?:
+      | {
+          value: string;
+          label?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  music?: {
+    heading?: string | null;
+    youtubeUrl?: string | null;
+    soundcloudUrl?: string | null;
+  };
+  residencies?: {
+    heading?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    body?: string | null;
+    image?: (number | null) | Media;
+    venues?:
+      | {
+          name: string;
+          place?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  production?: {
+    heading?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    body?: string | null;
+    editions?:
+      | {
+          sign: string;
+          venue?: string | null;
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+    zodiacUrl?: string | null;
+  };
+  career?: {
+    heading?: string | null;
+    shows?:
+      | {
+          name: string;
+          place?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    hotelsHeading?: string | null;
+    hotelsBody?: string | null;
+    hotels?:
+      | {
+          name: string;
+          place?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    brandsHeading?: string | null;
+    brands?:
+      | {
+          name: string;
+          detail?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  lineup?: {
+    heading?: string | null;
+    artists?:
+      | {
+          name: string;
+          country?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  gallery?: {
+    heading?: string | null;
+    images?: (number | Media)[] | null;
+  };
+  press?: {
+    heading?: string | null;
+    items?:
+      | {
+          outlet: string;
+          title?: string | null;
+          url?: string | null;
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  contact?: {
+    heading?: string | null;
+    body?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site".
+ */
+export interface Site {
+  id: number;
+  /**
+   * Inquiries go to this email.
+   */
+  contactEmail: string;
+  /**
+   * If empty, "CHARO" is set in type.
+   */
+  logo?: (number | null) | Media;
+  socials?: {
+    instagram?: string | null;
+    youtube?: string | null;
+    soundcloud?: string | null;
+    spotify?: string | null;
+  };
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        video?: T;
+        poster?: T;
+        tagline?: T;
+        location?: T;
+      };
+  bio?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        image?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+      };
+  music?:
+    | T
+    | {
+        heading?: T;
+        youtubeUrl?: T;
+        soundcloudUrl?: T;
+      };
+  residencies?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        image?: T;
+        venues?:
+          | T
+          | {
+              name?: T;
+              place?: T;
+              id?: T;
+            };
+      };
+  production?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        editions?:
+          | T
+          | {
+              sign?: T;
+              venue?: T;
+              image?: T;
+              id?: T;
+            };
+        zodiacUrl?: T;
+      };
+  career?:
+    | T
+    | {
+        heading?: T;
+        shows?:
+          | T
+          | {
+              name?: T;
+              place?: T;
+              id?: T;
+            };
+        hotelsHeading?: T;
+        hotelsBody?: T;
+        hotels?:
+          | T
+          | {
+              name?: T;
+              place?: T;
+              id?: T;
+            };
+        brandsHeading?: T;
+        brands?:
+          | T
+          | {
+              name?: T;
+              detail?: T;
+              id?: T;
+            };
+      };
+  lineup?:
+    | T
+    | {
+        heading?: T;
+        artists?:
+          | T
+          | {
+              name?: T;
+              country?: T;
+              id?: T;
+            };
+      };
+  gallery?:
+    | T
+    | {
+        heading?: T;
+        images?: T;
+      };
+  press?:
+    | T
+    | {
+        heading?: T;
+        items?:
+          | T
+          | {
+              outlet?: T;
+              title?: T;
+              url?: T;
+              image?: T;
+              id?: T;
+            };
+      };
+  contact?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site_select".
+ */
+export interface SiteSelect<T extends boolean = true> {
+  contactEmail?: T;
+  logo?: T;
+  socials?:
+    | T
+    | {
+        instagram?: T;
+        youtube?: T;
+        soundcloud?: T;
+        spotify?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

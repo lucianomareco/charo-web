@@ -1,34 +1,71 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
+import { es } from '@payloadcms/translations/languages/es'
+import { en } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Site } from './globals/Site'
+import { Home } from './globals/Home'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const databaseUrl = process.env.DATABASE_URL || ''
+
+// Postgres (Neon) in production, SQLite file for local development.
+const db = databaseUrl.startsWith('postgres')
+  ? postgresAdapter({
+      pool: { connectionString: databaseUrl },
+      migrationDir: path.resolve(dirname, 'migrations'),
+    })
+  : sqliteAdapter({
+      client: { url: databaseUrl || 'file:./charo.db' },
+      migrationDir: path.resolve(dirname, 'migrations-sqlite'),
+    })
+
 export default buildConfig({
   admin: {
     user: Users.slug,
+    meta: { titleSuffix: ' · CHARO admin' },
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
+  i18n: {
+    supportedLanguages: { es, en },
+    fallbackLanguage: 'es',
+  },
+  localization: {
+    locales: [
+      { label: 'Español', code: 'es' },
+      { label: 'English', code: 'en' },
+    ],
+    defaultLocale: 'es',
+    fallback: true,
+  },
   collections: [Users, Media],
+  globals: [Home, Site],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
-    },
-  }),
+  db,
   sharp,
-  plugins: [],
+  plugins: [
+    // Files go to Vercel Blob when the token exists; otherwise to ./media on disk.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN || '',
+      clientUploads: true,
+    }),
+  ],
 })

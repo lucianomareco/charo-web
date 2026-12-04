@@ -1,0 +1,236 @@
+import type { Field, GlobalConfig } from 'payload'
+import { revalidateSite } from './revalidate'
+
+const L = (es: string, en: string) => ({ es, en })
+
+const heading = (es: string, en: string): Field => ({
+  name: 'heading',
+  label: L('Título de la sección', 'Section title'),
+  type: 'text',
+  localized: true,
+  admin: { placeholder: `${es} / ${en}` },
+})
+
+const body: Field = {
+  name: 'body',
+  label: L('Texto', 'Text'),
+  type: 'textarea',
+  localized: true,
+  admin: { description: L('Dejá una línea en blanco para separar párrafos.', 'Leave a blank line between paragraphs.') },
+}
+
+const image = (name = 'image', es = 'Foto', en = 'Photo'): Field => ({
+  name,
+  label: L(es, en),
+  type: 'upload',
+  relationTo: 'media',
+})
+
+const venueList = (name: string, es: string, en: string): Field => ({
+  name,
+  label: L(es, en),
+  type: 'array',
+  labels: { singular: L('Lugar', 'Venue'), plural: L('Lugares', 'Venues') },
+  admin: { initCollapsed: true },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'name', label: L('Nombre', 'Name'), type: 'text', required: true },
+        { name: 'place', label: L('Ciudad / país', 'City / country'), type: 'text' },
+      ],
+    },
+  ],
+})
+
+export const Home: GlobalConfig = {
+  slug: 'home',
+  label: L('Contenido de la página', 'Page content'),
+  access: { read: () => true },
+  hooks: { afterChange: [revalidateSite] },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          name: 'hero',
+          label: L('Portada', 'Hero'),
+          fields: [
+            {
+              name: 'video',
+              label: L('Video de fondo (MP4, con audio)', 'Background video (MP4, with audio)'),
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description: L(
+                  'Ideal: 30–90 s, 1080p, menos de 40 MB. Arranca muteado; la gente lo activa con el botón.',
+                  'Ideal: 30–90 s, 1080p, under 40 MB. Starts muted; visitors unmute it with the button.',
+                ),
+              },
+            },
+            image('poster', 'Imagen mientras carga el video', 'Image shown while the video loads'),
+            { name: 'tagline', label: L('Frase', 'Tagline'), type: 'text', localized: true },
+            { name: 'location', label: L('Ubicación', 'Location'), type: 'text', localized: true },
+          ],
+        },
+        {
+          name: 'bio',
+          label: L('Biografía', 'Bio'),
+          fields: [
+            heading('Biografía', 'Biography'),
+            body,
+            image(),
+            {
+              name: 'stats',
+              label: L('Datos destacados', 'Highlights'),
+              type: 'array',
+              maxRows: 4,
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'value', label: L('Valor', 'Value'), type: 'text', required: true },
+                    { name: 'label', label: L('Descripción', 'Label'), type: 'text', localized: true },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'music',
+          label: L('Música', 'Music'),
+          fields: [
+            heading('Escuchá', 'Listen'),
+            {
+              name: 'youtubeUrl',
+              label: L('Set de YouTube (link)', 'YouTube set (link)'),
+              type: 'text',
+            },
+            {
+              name: 'soundcloudUrl',
+              label: L('Track o set de SoundCloud (link)', 'SoundCloud track or set (link)'),
+              type: 'text',
+            },
+          ],
+        },
+        {
+          name: 'residencies',
+          label: L('Residencias', 'Residencies'),
+          fields: [heading('Residencias', 'Residencies'), body, image(), venueList('venues', 'Residencias', 'Residencies')],
+        },
+        {
+          name: 'production',
+          label: L('Producción / Zodiac', 'Production / Zodiac'),
+          fields: [
+            heading('Producción de eventos', 'Event production'),
+            body,
+            {
+              name: 'editions',
+              label: L('Ediciones de The Zodiac Ritual', 'The Zodiac Ritual editions'),
+              type: 'array',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'sign', label: L('Signo', 'Sign'), type: 'text', required: true },
+                    { name: 'venue', label: L('Lugar', 'Venue'), type: 'text' },
+                  ],
+                },
+                image(),
+              ],
+            },
+            { name: 'zodiacUrl', label: L('Link de The Zodiac Ritual', 'The Zodiac Ritual link'), type: 'text' },
+          ],
+        },
+        {
+          name: 'career',
+          label: L('Trayectoria', 'Career'),
+          fields: [
+            heading('Presentaciones', 'Shows'),
+            venueList('shows', 'Presentaciones', 'Shows'),
+            { name: 'hotelsHeading', label: L('Título hoteles', 'Hotels title'), type: 'text', localized: true },
+            { name: 'hotelsBody', label: L('Texto hoteles', 'Hotels text'), type: 'textarea', localized: true },
+            venueList('hotels', 'Hoteles', 'Hotels'),
+            { name: 'brandsHeading', label: L('Título marcas', 'Brands title'), type: 'text', localized: true },
+            {
+              name: 'brands',
+              label: L('Marcas', 'Brands'),
+              type: 'array',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'name', label: L('Marca', 'Brand'), type: 'text', required: true },
+                    { name: 'detail', label: L('Detalle', 'Detail'), type: 'text', localized: true },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'lineup',
+          label: L('Compartió escenario', 'Shared the stage'),
+          fields: [
+            heading('Compartió escenario con', 'Shared the stage with'),
+            {
+              name: 'artists',
+              label: L('Artistas', 'Artists'),
+              type: 'array',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'name', label: L('Artista', 'Artist'), type: 'text', required: true },
+                    { name: 'country', label: L('País', 'Country'), type: 'text' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'gallery',
+          label: L('Galería', 'Gallery'),
+          fields: [
+            heading('Galería', 'Gallery'),
+            {
+              name: 'images',
+              label: L('Fotos', 'Photos'),
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+            },
+          ],
+        },
+        {
+          name: 'press',
+          label: L('Prensa', 'Press'),
+          fields: [
+            heading('Prensa', 'Press'),
+            {
+              name: 'items',
+              label: L('Notas', 'Articles'),
+              type: 'array',
+              fields: [
+                { name: 'outlet', label: L('Medio', 'Outlet'), type: 'text', required: true },
+                { name: 'title', label: L('Título', 'Title'), type: 'text', localized: true },
+                { name: 'url', label: 'Link', type: 'text' },
+                image(),
+              ],
+            },
+          ],
+        },
+        {
+          name: 'contact',
+          label: L('Contacto', 'Contact'),
+          fields: [
+            heading('Booking', 'Booking'),
+            { name: 'body', label: L('Texto', 'Text'), type: 'textarea', localized: true },
+          ],
+        },
+      ],
+    },
+  ],
+}
