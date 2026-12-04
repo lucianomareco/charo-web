@@ -65,11 +65,10 @@ export default buildConfig({
     // Files go to Vercel Blob when the token exists; otherwise to ./media on disk.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-      collections: { media: true },
+      // Media is public: serve files straight from the Blob CDN (better for video).
+      collections: { media: { disablePayloadAccessControl: true } },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
       clientUploads: true,
-      // Media is public: serve files straight from the Blob CDN (better for video).
-      disablePayloadAccessControl: true,
     }),
   ],
 })
