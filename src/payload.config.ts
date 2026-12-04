@@ -23,6 +23,8 @@ const databaseUrl = process.env.DATABASE_URL || ''
 const db = databaseUrl.startsWith('postgres')
   ? postgresAdapter({
       pool: { connectionString: databaseUrl },
+      // Schema changes go through migrations only (npm run payload migrate:create).
+      push: false,
       migrationDir: path.resolve(dirname, 'migrations'),
     })
   : sqliteAdapter({
