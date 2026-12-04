@@ -68,6 +68,8 @@ export default buildConfig({
       collections: { media: true },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
       clientUploads: true,
+      // Media is public: serve files straight from the Blob CDN (better for video).
+      disablePayloadAccessControl: true,
     }),
   ],
 })
