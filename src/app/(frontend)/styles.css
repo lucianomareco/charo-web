@@ -325,8 +325,9 @@ a {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(10, 7, 16, 0.55) 0%, transparent 30%, transparent 50%, rgba(10, 7, 16, 0.92) 100%),
-    linear-gradient(90deg, rgba(90, 31, 209, 0.25), transparent 60%);
+    linear-gradient(180deg, rgba(10, 7, 16, 0.55) 0%, transparent 28%, rgba(10, 7, 16, 0.15) 45%, rgba(10, 7, 16, 0.92) 100%),
+    linear-gradient(90deg, rgba(10, 7, 16, 0.45), transparent 65%),
+    linear-gradient(90deg, rgba(90, 31, 209, 0.2), transparent 60%);
 }
 
 .hero-title {
@@ -337,7 +338,7 @@ a {
   letter-spacing: -0.01em;
   margin: 0;
   color: var(--ink);
-  mix-blend-mode: screen;
+  text-shadow: 0 6px 40px rgba(10, 7, 16, 0.45);
   display: flex;
 }
 
