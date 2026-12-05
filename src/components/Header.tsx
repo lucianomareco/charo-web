@@ -42,7 +42,12 @@ export function Header({ locale, t, logoUrl }: Props) {
         <button className="burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? t.close : t.menu}>
           <span />
           <span />
+          <em className="burger-label">{open ? t.close : t.menu}</em>
         </button>
+        {/* Mobile pill: booking shortcut on the right. */}
+        <a className="pill-cta" href="#contact" onClick={() => setOpen(false)}>
+          {t.nav.contact}
+        </a>
       </div>
     </header>
   )

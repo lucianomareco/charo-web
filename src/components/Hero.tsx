@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { UNMUTE_EVENT } from '@/lib/intro'
 import type { UI } from '@/lib/i18n'
+import { SocialIcon } from './SocialIcon'
 
 type Props = {
   t: UI
@@ -11,6 +12,8 @@ type Props = {
   layeredUrl?: string | null
   posterUrl?: string | null
   logoUrl: string
+  /** [platform, url] pairs, shown under the logo on mobile. */
+  socials?: [string, string][]
 }
 
 // Stacked frame layout: colour W×H on top, matte (W/2)×(H/2) below it.
@@ -29,12 +32,30 @@ void main(){
   gl_FragColor = vec4(rgb * a, a);
 }`
 
-// object-fit: cover for a W×H source in a cw×ch box, as normalised crop.
-function coverCrop(sw: number, sh: number, cw: number, ch: number) {
+// Where the DJ is (share of the frame width) in each shot of the hero video,
+// so narrow screens crop around her instead of the centre. [start s, x].
+const SHOT_FOCUS: [number, number][] = [
+  [0, 0.65], // front
+  [9.5, 0.4], // side
+  [25.5, 0.5], // drone
+  [39.21, 0.6], // front
+  [51.46, 0.46], // side
+]
+
+function focusAt(time: number) {
+  let x = 0.5
+  for (const [start, fx] of SHOT_FOCUS) if (time >= start) x = fx
+  return x
+}
+
+// object-fit: cover for a W×H source in a cw×ch box, as normalised crop,
+// with the horizontal crop centred on fx where possible.
+function coverCrop(sw: number, sh: number, cw: number, ch: number, fx = 0.5) {
   const scale = Math.max(cw / sw, ch / sh)
   const w = cw / scale / sw
   const h = ch / scale / sh
-  return [(1 - w) / 2, (1 - h) / 2, w, h] as const
+  const x = Math.min(Math.max(fx - w / 2, 0), 1 - w)
+  return [x, (1 - h) / 2, w, h] as const
 }
 
 function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCanvas: HTMLCanvasElement) {
@@ -98,6 +119,7 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
       if (!bgCanvas.width) resize()
       const vw = video.videoWidth
       const vh = video.videoHeight * COLOR_V
+      crop = coverCrop(vw, vh, bgCanvas.width, bgCanvas.height, focusAt(video.currentTime))
       bg?.drawImage(video, crop[0] * vw, crop[1] * vh, crop[2] * vw, crop[3] * vh, 0, 0, bgCanvas.width, bgCanvas.height)
       if (gl && program) {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
@@ -127,7 +149,7 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
   }
 }
 
-export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl }: Props) {
+export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, socials = [] }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
   const fgRef = useRef<HTMLCanvasElement>(null)
@@ -143,6 +165,29 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl }: Props) {
     window.addEventListener(UNMUTE_EVENT, unmute)
     return () => window.removeEventListener(UNMUTE_EVENT, unmute)
   }, [])
+
+  // Plain mode: keep the DJ in frame on narrow screens (object-position per shot).
+  useEffect(() => {
+    const v = videoRef.current
+    if (layeredUrl || !v) return
+    let raf = 0
+    let last = ''
+    const tick = () => {
+      // object-position % aligns that point of the image with the same point
+      // of the box, so convert "centre the window on fx" into that percentage.
+      const fx = focusAt(v.currentTime)
+      const shown = v.videoWidth ? (v.videoWidth * v.clientHeight) / v.videoHeight : 0
+      const p = shown > v.clientWidth ? (fx * shown - v.clientWidth / 2) / (shown - v.clientWidth) : 0.5
+      const pos = `${(Math.min(Math.max(p, 0), 1) * 100).toFixed(1)}% 50%`
+      if (pos !== last) {
+        last = pos
+        v.style.objectPosition = pos
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [layeredUrl, videoUrl])
 
   // Layered mode: background, then the logo, then the DJ cut out on top.
   useEffect(() => {
@@ -180,6 +225,27 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl }: Props) {
         <h1 className="hero-title">
           <img src={logoUrl} alt="CHARO" />
         </h1>
+        {/* Mobile only: socials and section shortcuts under the logo. */}
+        <div className="hero-mobile">
+          {socials.length > 0 && (
+            <ul className="hero-socials">
+              {socials.map(([k, url]) => (
+                <li key={k}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={k}>
+                    <SocialIcon name={k} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <nav className="hero-links" aria-label={t.menu}>
+            {(['bio', 'music', 'production', 'gallery'] as const).map((id) => (
+              <a key={id} href={`#${id}`}>
+                {t.nav[id]}
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
       {layeredUrl && (
         <div className="hero-fg" aria-hidden="true">

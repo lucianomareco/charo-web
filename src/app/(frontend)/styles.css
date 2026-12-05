@@ -252,10 +252,10 @@ a {
   transition: transform 0.3s, top 0.3s;
 }
 
-.burger span:first-child { top: 13px; }
-.burger span:last-child { top: 21px; }
-.is-open .burger span:first-child { top: 17px; transform: rotate(45deg); }
-.is-open .burger span:last-child { top: 17px; transform: rotate(-45deg); }
+.burger span:nth-of-type(1) { top: 13px; }
+.burger span:nth-of-type(2) { top: 21px; }
+.is-open .burger span:nth-of-type(1) { top: 17px; transform: rotate(45deg); }
+.is-open .burger span:nth-of-type(2) { top: 17px; transform: rotate(-45deg); }
 
 @media (max-width: 860px) {
   .burger {
@@ -283,6 +283,86 @@ a {
   .is-open .nav {
     opacity: 1;
     pointer-events: auto;
+  }
+}
+
+/* Mobile header: floating pill with "Menu" on the left and Booking on the right. */
+.burger-label,
+.pill-cta,
+.hero-mobile {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .site-header,
+  .site-header.is-scrolled {
+    inset: 14px 14px auto;
+    padding: 8px 8px 8px 20px;
+    border-radius: 999px;
+    background: rgba(8, 6, 12, 0.92);
+    /* No backdrop-filter: it would trap the fixed menu overlay inside the pill. */
+    backdrop-filter: none;
+  }
+  .site-header.is-open {
+    background: transparent;
+  }
+  .brand {
+    display: none;
+  }
+  .header-actions {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .lang {
+    display: none;
+  }
+  .is-open .lang {
+    display: block;
+    position: fixed;
+    left: 50%;
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    font-size: 0.85rem;
+  }
+  .burger {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 42px;
+    padding-left: 46px;
+    color: var(--ink);
+  }
+  .burger span {
+    left: 0;
+    right: auto;
+    width: 32px;
+    height: 2px;
+  }
+  .burger span:nth-of-type(2) {
+    width: 22px;
+  }
+  .is-open .burger span:nth-of-type(2) {
+    width: 32px;
+  }
+  .burger-label {
+    display: block;
+    font-style: normal;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .pill-cta {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: rgba(239, 232, 246, 0.12);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .is-open .pill-cta {
+    visibility: hidden;
   }
 }
 
@@ -425,6 +505,84 @@ a {
   50% { transform: scaleY(1); transform-origin: top; }
   51% { transform-origin: bottom; }
   100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* Mobile hero: full-bleed video, logo at the bottom, socials and shortcuts below it. */
+@media (max-width: 767px) {
+  .hero {
+    place-items: end center;
+    padding: 0 20px calc(7vh + env(safe-area-inset-bottom));
+  }
+  .hero-content {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero-title {
+    opacity: 1;
+  }
+  .hero-title img {
+    width: 88vw;
+  }
+  .hero-shade {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 7, 16, 0.35) 0%,
+      transparent 22%,
+      transparent 42%,
+      rgba(10, 7, 16, 0.8) 74%,
+      var(--bg) 100%
+    );
+  }
+  .hero-mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    margin-top: 30px;
+    opacity: 0;
+    animation: heroMobileIn 1s 0.5s var(--ease) forwards;
+  }
+  .hero-socials {
+    display: flex;
+    gap: 34px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero-socials a {
+    display: block;
+    color: var(--ink);
+  }
+  .hero-socials svg {
+    width: 26px;
+    height: 26px;
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 26px;
+  }
+  .hero-links a {
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .scroll-cue {
+    display: none;
+  }
+}
+
+@keyframes heroMobileIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+html.intro-active:not(.intro-reveal) .hero-mobile {
+  animation-play-state: paused;
 }
 
 /* ---------- sections ---------- */

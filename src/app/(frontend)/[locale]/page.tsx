@@ -94,6 +94,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         layeredUrl={media(hero?.layeredVideo)?.url}
         posterUrl={media(hero?.poster)?.sizes?.large?.url || media(hero?.poster)?.url}
         logoUrl={logoUrl}
+        socials={socials}
       />
 
       <main>
