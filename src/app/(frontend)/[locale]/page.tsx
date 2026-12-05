@@ -32,8 +32,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const introLeft = [...named(residencies?.venues), ...named(career?.shows)]
   const introRight = [...named(career?.hotels), ...artists.map((a) => (a.country ? `${a.name} — ${a.country}` : a.name))]
   const links = navLinks(locale, t, true)
-  const firstBio = paragraphs(bio?.body)[0]
-  const listen = socials.filter(([k]) => k !== 'instagram')
+  const bioParas = paragraphs(bio?.body)
   const counts = [
     [residencies?.venues?.length, t.counts.residencies],
     [career?.shows?.length, t.counts.shows],
@@ -88,50 +87,47 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             />
           </div>
 
-          {/* 2 · BIO */}
+          {/* 2 · BIO — laid out like productionportugal.com's second screen:
+              big copy up top, a bracketed link band, the statement bottom-right. */}
           <section className="screen screen-charo" id="charo" aria-label={t.screenBio}>
-            <div className="screen-body">
-              <p className="screen-eyebrow" data-in>
-                01 — {t.screenBio}
-              </p>
-              <h2 className="screen-statement">
-                {bio?.image && (
-                  <span className="screen-chip" aria-hidden="true">
-                    <Pic m={bio.image} sizes="120px" />
-                  </span>
-                )}
-                <Stars text={screens?.charo || t.charoStatement} />
-              </h2>
-              <div className="screen-row">
+            <div className="screen-body charo-body">
+              <div className="charo-top">
+                {bioParas.slice(0, 2).map((p, i) => (
+                  <p key={i} className={`charo-lead${i ? ' charo-lead-2' : ''}`} data-in style={{ ['--i' as string]: i }}>
+                    {p}
+                  </p>
+                ))}
                 {!!bio?.stats?.length && (
-                  <dl className="screen-stats" data-in>
-                    {bio.stats.map((s) => (
-                      <div key={s.id}>
-                        <dt>{s.value}</dt>
-                        <dd>{s.label}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {firstBio && (
-                  <p className="screen-text" data-in>
-                    {firstBio}
+                  <p className="charo-stats" data-in style={{ ['--i' as string]: 2 }}>
+                    {bio.stats.map((s) => `${s.value} ${s.label}`).join(' · ')}
                   </p>
                 )}
-                <div className="screen-actions" data-in>
-                  <a className="screen-link" href={pageHref(locale, 'bio')}>
-                    {t.fullBio} <span aria-hidden>→</span>
-                  </a>
-                  {listen.length > 0 && (
-                    <p className="screen-listen">
-                      <span>{t.listen}</span>
-                      {listen.map(([k, url]) => (
-                        <a key={k} href={url} target="_blank" rel="noopener noreferrer">
-                          {socialIcons[k]} ↗
+                {socials.length > 0 && (
+                  <ul className="charo-band" data-in style={{ ['--i' as string]: 3 }}>
+                    {socials.map(([k, url]) => (
+                      <li key={k}>
+                        <a href={url} target="_blank" rel="noopener noreferrer">
+                          [{socialIcons[k]}]
                         </a>
-                      ))}
-                    </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="charo-bottom">
+                <h2 className="screen-statement">
+                  {bio?.image && (
+                    <span className="screen-chip" aria-hidden="true">
+                      <Pic m={bio.image} sizes="120px" />
+                    </span>
                   )}
+                  <Stars text={screens?.charo || t.charoStatement} />
+                </h2>
+                <div className="charo-foot" data-in>
+                  {bioParas[2] && <p className="charo-note">{bioParas[2]}</p>}
+                  <a className="charo-cta" href={pageHref(locale, 'bio')}>
+                    [ {t.fullBio} ]
+                  </a>
                 </div>
               </div>
             </div>
