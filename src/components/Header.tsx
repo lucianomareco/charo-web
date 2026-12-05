@@ -4,9 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import type { Locale, UI } from '@/lib/i18n'
 
-type Props = { locale: Locale; t: UI; logoUrl?: string | null }
+type NavLink = { href: string; label: string }
+type Props = {
+  locale: Locale
+  t: UI
+  logoUrl?: string | null
+  links: NavLink[]
+  /** Same page in the other language. */
+  altHref: string
+  /** Booking shortcut in the mobile pill. */
+  bookingHref: string
+}
 
-export function Header({ locale, t, logoUrl }: Props) {
+export function Header({ locale, t, logoUrl, links, altHref, bookingHref }: Props) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
@@ -62,7 +72,6 @@ export function Header({ locale, t, logoUrl }: Props) {
     }
   }, [open])
 
-  const links = Object.entries(t.nav) as [string, string][]
   const other = locale === 'es' ? 'en' : 'es'
 
   return (
@@ -71,14 +80,14 @@ export function Header({ locale, t, logoUrl }: Props) {
         {logoUrl ? <img src={logoUrl} alt="CHARO" /> : <span>CHARO</span>}
       </a>
       <nav ref={navRef} className="nav" aria-label="Main">
-        {links.map(([id, label]) => (
-          <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+        {links.map(({ href, label }) => (
+          <a key={href} href={href} onClick={() => setOpen(false)}>
             <span className="nav-inner">{label}</span>
           </a>
         ))}
       </nav>
       <div className="header-actions">
-        <a ref={langRef} className="lang" href={`/${other}`} hrefLang={other} aria-label={other === 'en' ? 'English' : 'Español'}>
+        <a ref={langRef} className="lang" href={altHref} hrefLang={other} aria-label={other === 'en' ? 'English' : 'Español'}>
           <span className={locale === 'es' ? 'on' : ''}>ES</span>/<span className={locale === 'en' ? 'on' : ''}>EN</span>
         </a>
         <button className="burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? t.close : t.menu}>
@@ -87,8 +96,8 @@ export function Header({ locale, t, logoUrl }: Props) {
           <em className="burger-label">{open ? t.close : t.menu}</em>
         </button>
         {/* Mobile pill: booking shortcut on the right. */}
-        <a className="pill-cta" href="#contact" onClick={() => setOpen(false)}>
-          {t.nav.contact}
+        <a className="pill-cta" href={bookingHref} onClick={() => setOpen(false)}>
+          {t.nav.booking}
         </a>
       </div>
     </header>

@@ -14,6 +14,8 @@ type Props = {
   logoUrl: string
   /** [platform, url] pairs, shown under the logo on mobile. */
   socials?: [string, string][]
+  /** Shortcuts under the logo on mobile. */
+  links?: { href: string; label: string }[]
 }
 
 // Stacked frame layout: colour W×H on top, matte (W/2)×(H/2) below it.
@@ -149,7 +151,7 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
   }
 }
 
-export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, socials = [] }: Props) {
+export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, socials = [], links = [] }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
   const fgRef = useRef<HTMLCanvasElement>(null)
@@ -239,9 +241,9 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, socials = []
             </ul>
           )}
           <nav className="hero-links" aria-label={t.menu}>
-            {(['bio', 'music', 'production', 'gallery'] as const).map((id) => (
-              <a key={id} href={`#${id}`}>
-                {t.nav[id]}
+            {links.map(({ href, label }) => (
+              <a key={href} href={href}>
+                {label}
               </a>
             ))}
           </nav>

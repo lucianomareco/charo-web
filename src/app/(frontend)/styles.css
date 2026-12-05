@@ -577,10 +577,10 @@ a {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px 26px;
+    gap: 10px 18px;
   }
   .hero-links a {
-    font-size: 0.95rem;
+    font-size: 0.82rem;
     font-weight: 500;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -1441,22 +1441,11 @@ html:not(.intro-active) .splash {
 
 /* ---------- motion (Motion.tsx) ---------- */
 
-/* Stacking sections: each one slides over the previous, which holds and dims.
-   `top` is set per section so tall ones hold by their bottom edge. */
-html.has-stack .stack-panel {
-  position: sticky;
-}
-
 /* Lists start off to the right before sliding in: never let that widen the
    page. clip (not hidden) keeps main from becoming a scroll container, which
    would break the sticky sections. */
 main {
   overflow-x: clip;
-}
-
-/* Opaque backgrounds so a covering section hides the one below it. */
-html.has-stack main > section:not(.production):not(.residencies) {
-  background-color: var(--bg);
 }
 
 .stack-dim {
@@ -1587,4 +1576,429 @@ html.has-cursor * {
   .curtain {
     display: none;
   }
+}
+
+/* ---------- home: four full screens (Motion.tsx › setupStage) ---------- */
+.stage {
+  position: relative;
+}
+
+/* Without JS / with reduced motion the screens simply stack. */
+.screen {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.screen-hero .hero {
+  height: 100%;
+  min-height: 100svh;
+}
+
+html.has-stage .stage {
+  height: calc(100lvh * (1 + var(--stage-units, 4)));
+}
+
+html.has-stage .stage-inner {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+html.has-stage .screen {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  will-change: transform;
+}
+
+html.has-stage .screen-hero .hero {
+  min-height: 0;
+}
+
+.screen-hero { z-index: 1; }
+.screen-charo { z-index: 2; }
+.screen-scene { z-index: 3; }
+.screen-booking { z-index: 4; }
+
+/* Content of a screen plays in once it has arrived. */
+html.has-stage .screen [data-in] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  transition-delay: calc(0.35s + var(--i, 0) * 0.08s);
+}
+
+html.has-stage .screen.is-active [data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+.screen-body {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(14px, 3vh, 34px);
+  padding: clamp(96px, 14vh, 140px) var(--pad) clamp(26px, 6vh, 64px);
+}
+
+.screen-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.screen-statement {
+  margin: 0;
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, min(6.4vw, 9vh), 6.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.screen-statement em {
+  font-style: italic;
+  text-transform: none;
+}
+
+/* Small photo set inside the statement, like productionportugal.com. */
+.screen-chip {
+  display: inline-block;
+  width: 1.5em;
+  height: 0.78em;
+  margin-right: 0.18em;
+  border-radius: 999px;
+  overflow: hidden;
+  vertical-align: 0.02em;
+}
+
+.screen-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 2 · bio: the intro's pink and cyan */
+.screen-charo {
+  background: #ff0063;
+  color: #fff1dc;
+}
+
+.screen-charo .screen-statement em {
+  color: #3ffbbf;
+}
+
+.screen-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(20px, 4vw, 64px);
+  align-items: end;
+  padding-top: clamp(14px, 2.5vh, 28px);
+  border-top: 1px solid rgba(255, 241, 220, 0.35);
+}
+
+.screen-stats,
+.screen-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 3vw, 56px);
+  margin: 0;
+}
+
+.screen-stats dt,
+.screen-counts dt {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.4vw, 3.4rem);
+  line-height: 1;
+}
+
+.screen-stats dd,
+.screen-counts dd {
+  margin: 0.35rem 0 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.screen-text {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(0.85rem, 1vw, 1rem);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.screen-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.screen-link {
+  padding: 12px 20px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.3s, color 0.3s;
+}
+
+.screen-charo .screen-link:hover {
+  background: #fff1dc;
+  color: #ff0063;
+}
+
+.screen-listen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.screen-listen span {
+  opacity: 0.7;
+}
+
+/* 3 · career: enters from the side */
+.screen-scene {
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(90, 31, 209, 0.45), transparent 70%),
+    #0a0710;
+}
+
+.screen-scene .screen-statement em {
+  color: var(--amber);
+}
+
+/* Longer statement plus cards: a little smaller and wider. */
+.screen-scene .screen-statement {
+  max-width: 22ch;
+  font-size: clamp(1.9rem, min(5vw, 7vh), 5.2rem);
+}
+
+.screen-counts dt {
+  color: #3ffbbf;
+}
+
+.screen-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 20px);
+}
+
+.screen-card {
+  position: relative;
+  display: block;
+  height: clamp(110px, 26vh, 300px);
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--violet), var(--magenta));
+}
+
+.screen-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.72);
+  transition: transform 1s var(--ease), filter 0.4s;
+}
+
+.screen-card:hover img {
+  transform: scale(1.05);
+  filter: brightness(0.9);
+}
+
+.screen-card-label {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.8vw, 1.7rem);
+  line-height: 1.1;
+}
+
+/* 4 · booking: over the set video */
+.screen-booking {
+  background: #0a0710;
+}
+
+.screen-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screen-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 7, 16, 0.6), rgba(10, 7, 16, 0.35) 40%, rgba(10, 7, 16, 0.94));
+}
+
+.screen-booking .screen-statement em {
+  color: #3ffbbf;
+}
+
+.screen-mail {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3.6vw, 3.2rem);
+  line-height: 1.1;
+  border-bottom: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+
+.screen-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.screen-socials,
+.screen-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-copy {
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+@media (max-width: 767px) {
+  .screen-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .screen-text {
+    -webkit-line-clamp: 3;
+  }
+  .screen-card {
+    height: 19svh;
+  }
+  .screen-counts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .screen-counts dt {
+    font-size: 1.6rem;
+  }
+  .screen-counts dd {
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+  }
+  .screen-card-label {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    font-size: 0.8rem;
+  }
+  .screen-foot {
+    gap: 10px 18px;
+  }
+  .screen-copy {
+    display: none;
+  }
+}
+
+/* ---------- detail pages ---------- */
+.detail-back {
+  display: inline-flex;
+  gap: 0.6em;
+  margin: clamp(100px, 14vh, 140px) var(--pad) 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  transition: color 0.2s;
+}
+
+.detail-back:hover {
+  color: var(--ink);
+}
+
+.detail > .section:first-of-type {
+  padding-top: clamp(36px, 5vw, 72px);
+}
+
+.detail-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(60px, 10vw, 140px) var(--pad);
+  border-top: 1px solid var(--line);
+}
+
+.detail-next-title {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 7vw, 6rem);
+  line-height: 1;
+}
+
+.detail-next-link:hover .detail-next-title {
+  color: var(--amber);
+}
+
+.detail-booking {
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.footer {
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+.footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+/* Long words in the production title must not run into the copy beside it. */
+.production-head .section-title {
+  font-size: clamp(2.2rem, 4.6vw, 5rem);
+  overflow-wrap: anywhere;
 }

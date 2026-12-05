@@ -386,6 +386,11 @@ export interface Home {
     tagline?: string | null;
     location?: string | null;
   };
+  screens?: {
+    charo?: string | null;
+    scene?: string | null;
+    booking?: string | null;
+  };
   intro?: {
     enabled?: boolean | null;
     /**
@@ -545,6 +550,13 @@ export interface HomeSelect<T extends boolean = true> {
         poster?: T;
         tagline?: T;
         location?: T;
+      };
+  screens?:
+    | T
+    | {
+        charo?: T;
+        scene?: T;
+        booking?: T;
       };
   intro?:
     | T

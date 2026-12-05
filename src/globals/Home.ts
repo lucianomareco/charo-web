@@ -86,6 +86,19 @@ export const Home: GlobalConfig = {
           ],
         },
         {
+          name: 'screens',
+          label: L('Pantallas de la home', 'Home screens'),
+          description: L(
+            'Frases grandes de cada pantalla. Poné entre asteriscos las palabras en cursiva. Si las dejás vacías se usa el texto por defecto.',
+            'Big statement on each screen. Wrap italic words in asterisks. Leave empty to use the default text.',
+          ),
+          fields: [
+            { name: 'charo', label: L('Pantalla 2 · Bio', 'Screen 2 · Bio'), type: 'textarea', localized: true },
+            { name: 'scene', label: L('Pantalla 3 · Trayectoria', 'Screen 3 · Career'), type: 'textarea', localized: true },
+            { name: 'booking', label: L('Pantalla 4 · Booking', 'Screen 4 · Booking'), type: 'textarea', localized: true },
+          ],
+        },
+        {
           name: 'intro',
           label: L('Intro', 'Intro'),
           fields: [

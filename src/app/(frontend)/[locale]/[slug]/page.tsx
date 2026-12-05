@@ -1,0 +1,112 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { Header } from '@/components/Header'
+import { Motion } from '@/components/Motion'
+import { Reveal } from '@/components/Reveal'
+import {
+  BioSection,
+  CareerSection,
+  GallerySection,
+  MarqueeSection,
+  MusicSection,
+  navLinks,
+  PressSection,
+  ProductionSection,
+  ResidenciesSection,
+  socialIcons,
+  socialsOf,
+} from '@/components/sections'
+import { getContent, media } from '@/lib/content'
+import { isLocale, locales, ui } from '@/lib/i18n'
+import { keyFromSlug, pageHref, pageKeys, slugOf, type PageKey } from '@/lib/pages'
+
+export const revalidate = 3600
+
+export const generateStaticParams = () => locales.flatMap((locale) => pageKeys.map((k) => ({ locale, slug: slugOf(locale, k) })))
+
+type Params = { params: Promise<{ locale: string; slug: string }> }
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { locale, slug } = await params
+  if (!isLocale(locale)) return {}
+  const key = keyFromSlug(locale, slug)
+  if (!key) return {}
+  return { title: `${ui[locale].nav[key]} · CHARO` }
+}
+
+// Detail pages reached from the home screens (and the menu).
+export default async function DetailPage({ params }: Params) {
+  const { locale, slug } = await params
+  if (!isLocale(locale)) notFound()
+  const key = keyFromSlug(locale, slug)
+  if (!key) notFound()
+  const t = ui[locale]
+  const { home, site } = await getContent(locale)
+  const p = { home, site, t }
+  const other = locale === 'es' ? 'en' : 'es'
+  const next: PageKey = pageKeys[(pageKeys.indexOf(key) + 1) % pageKeys.length]
+  const socials = socialsOf(site)
+
+  return (
+    <>
+      <Header
+        locale={locale}
+        t={t}
+        logoUrl={media(site.logo)?.url || '/charo-logo.png'}
+        links={navLinks(locale, t, false)}
+        altHref={pageHref(other, key)}
+        bookingHref={`/${locale}#booking`}
+      />
+      <Motion />
+      <Reveal />
+
+      <main className={`detail detail-${key}`}>
+        <a className="detail-back" href={`/${locale}`}>
+          <span aria-hidden>←</span> {t.back}
+        </a>
+
+        {key === 'bio' && (
+          <>
+            <BioSection {...p} />
+            <MarqueeSection {...p} />
+            <MusicSection {...p} />
+            <PressSection {...p} />
+          </>
+        )}
+        {key === 'career' && (
+          <>
+            <ResidenciesSection {...p} />
+            <CareerSection {...p} />
+          </>
+        )}
+        {key === 'zodiac' && <ProductionSection {...p} />}
+        {key === 'gallery' && <GallerySection {...p} />}
+
+        <nav className="detail-next" aria-label={t.next}>
+          <a className="detail-next-link" href={pageHref(locale, next)}>
+            <span className="eyebrow">{t.next}</span>
+            <span className="detail-next-title">
+              {t.nav[next]} <span aria-hidden>→</span>
+            </span>
+          </a>
+          <a className="detail-booking" href={`/${locale}#booking`}>
+            {t.nav.booking} <span aria-hidden>↗</span>
+          </a>
+        </nav>
+      </main>
+
+      <footer className="footer">
+        <span>
+          © {new Date().getFullYear()} CHARO · {t.rights}
+        </span>
+        <span className="footer-socials">
+          {socials.map(([k, url]) => (
+            <a key={k} href={url} target="_blank" rel="noopener noreferrer">
+              {socialIcons[k]}
+            </a>
+          ))}
+        </span>
+      </footer>
+    </>
+  )
+}

@@ -38,7 +38,15 @@ export default async function LocaleLayout({
   return (
     // The inline intro script adds classes to <html> before hydration.
     <html lang={locale} className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        {/* Arriving through the pink curtain (language switch / detail pages): keep it up until Motion reveals. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{sessionStorage.getItem('charo-curtain')==='1'&&document.documentElement.classList.add('curtain-enter')}catch(e){}`,
+          }}
+        />
+        {children}
+      </body>
     </html>
   )
 }
