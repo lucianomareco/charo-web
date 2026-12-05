@@ -276,9 +276,18 @@ a {
     align-items: center;
     gap: 1.6rem;
     background: var(--bg);
-    opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s;
+    /* Opened and closed by GSAP in Header (curtain + links through masks). */
+    visibility: hidden;
+    clip-path: inset(0% 0% 100% 0%);
+  }
+  .nav a {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.06em;
+  }
+  .nav-inner {
+    display: block;
   }
   .nav a {
     font-family: var(--font-display);
@@ -287,7 +296,6 @@ a {
     text-transform: none;
   }
   .is-open .nav {
-    opacity: 1;
     pointer-events: auto;
   }
 }
@@ -1427,6 +1435,156 @@ html:not(.intro-active) .splash {
 
 @media (prefers-reduced-motion: reduce) {
   .splash {
+    display: none;
+  }
+}
+
+/* ---------- motion (Motion.tsx) ---------- */
+
+/* Stacking sections: each one slides over the previous, which holds and dims.
+   `top` is set per section so tall ones hold by their bottom edge. */
+html.has-stack .stack-panel {
+  position: sticky;
+}
+
+/* Lists start off to the right before sliding in: never let that widen the
+   page. clip (not hidden) keeps main from becoming a scroll container, which
+   would break the sticky sections. */
+main {
+  overflow-x: clip;
+}
+
+/* Opaque backgrounds so a covering section hides the one below it. */
+html.has-stack main > section:not(.production):not(.residencies) {
+  background-color: var(--bg);
+}
+
+.stack-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #05030a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footer {
+  position: relative;
+  z-index: 30;
+  background: var(--bg);
+}
+
+/* Section titles: line-by-line wipe with the intro's cyan block. */
+.wipe-line {
+  position: relative;
+  display: block;
+}
+
+.wipe-mask {
+  position: absolute;
+  inset: 0.06em -0.1em 0.02em;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* Pink curtain between sections / pages (5 bands, bottom one first). */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.curtain-line {
+  flex: 1;
+  margin-block: -0.5px;
+  background: #ff0063;
+  transform: translateX(100%);
+}
+
+.curtain.is-leaving,
+.curtain.is-covered,
+.curtain.is-entering,
+html.curtain-enter .curtain {
+  visibility: visible;
+}
+
+.curtain.is-leaving {
+  pointer-events: all;
+}
+
+.curtain.is-covered .curtain-line,
+html.curtain-enter .curtain-line {
+  transform: none;
+}
+
+.curtain.is-leaving .curtain-line {
+  animation: curtainIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.curtain.is-entering .curtain-line {
+  animation: curtainOut 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.curtain-line:nth-child(5) { animation-delay: 0s !important; }
+.curtain-line:nth-child(4) { animation-delay: 0.06s !important; }
+.curtain-line:nth-child(3) { animation-delay: 0.12s !important; }
+.curtain-line:nth-child(2) { animation-delay: 0.18s !important; }
+.curtain-line:nth-child(1) { animation-delay: 0.24s !important; }
+
+@keyframes curtainIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes curtainOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+/* Custom cursor (fine pointers only): a dot that inverts what is under it. */
+.cursor {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 99;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s, width 0.3s var(--ease), height 0.3s var(--ease), margin 0.3s var(--ease);
+}
+
+html.has-cursor .cursor {
+  display: block;
+}
+
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+.cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor.is-hot {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
     display: none;
   }
 }

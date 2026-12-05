@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Hero } from '@/components/Hero'
+import { Motion } from '@/components/Motion'
 import { Reveal } from '@/components/Reveal'
 import { Splash } from '@/components/Splash'
 import { YouTube } from '@/components/YouTube'
@@ -85,7 +86,14 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           />
         </>
       )}
+      {/* Arriving from a language switch: keep the pink curtain up until Motion reveals. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `try{sessionStorage.getItem('charo-curtain')==='1'&&document.documentElement.classList.add('curtain-enter')}catch(e){}`,
+        }}
+      />
       <Header locale={locale} t={t} logoUrl={logoUrl} />
+      <Motion />
       <Reveal />
 
       <Hero
@@ -104,7 +112,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             <Pic m={bio?.image} sizes="(min-width: 900px) 45vw, 100vw" />
           </div>
           <div className="bio-text">
-            <h2 className="section-title" data-reveal>
+            <h2 className="section-title">
               {bio?.heading}
             </h2>
             {paragraphs(bio?.body).map((p, i) => (
@@ -147,7 +155,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         {/* MUSIC */}
         {(ytId || music?.soundcloudUrl || site.socials?.spotify) && (
           <section id="music" className="section music">
-            <h2 className="section-title" data-reveal>
+            <h2 className="section-title">
               {music?.heading}
             </h2>
             <div className="music-grid">
@@ -206,7 +214,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         {/* PRODUCTION / ZODIAC */}
         <section id="production" className="section production">
           <div className="production-head">
-            <h2 className="section-title" data-reveal>
+            <h2 className="section-title">
               {production?.heading}
             </h2>
             <div className="production-body">
@@ -283,7 +291,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         {/* GALLERY */}
         {galleryImages.length > 0 && (
           <section id="gallery" className="section gallery">
-            <h2 className="section-title" data-reveal>
+            <h2 className="section-title">
               {gallery?.heading}
             </h2>
             <div className="gallery-grid">
@@ -299,7 +307,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         {/* PRESS */}
         {!!press?.items?.length && (
           <section className="section press">
-            <h2 className="section-title" data-reveal>
+            <h2 className="section-title">
               {press.heading}
             </h2>
             <div className="press-grid">
