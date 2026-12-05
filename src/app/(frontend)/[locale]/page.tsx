@@ -2,9 +2,11 @@ import { notFound } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Hero } from '@/components/Hero'
 import { Reveal } from '@/components/Reveal'
+import { Splash } from '@/components/Splash'
 import { YouTube } from '@/components/YouTube'
 import { getContent, media, paragraphs, youtubeId, type MediaRef } from '@/lib/content'
 import { isLocale, ui } from '@/lib/i18n'
+import { INTRO_SEEN_KEY } from '@/lib/intro'
 
 export const revalidate = 3600
 
@@ -53,18 +55,45 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const ytId = youtubeId(music?.youtubeUrl)
   const artists = lineup?.artists || []
   const galleryImages = (gallery?.images || []).map(media).filter(Boolean)
+  // Logo uploaded in the admin, or the bundled wordmark.
+  const logoUrl = media(site.logo)?.url || '/charo-logo.png'
+  const intro = home.intro
+  // Intro lists: venues and shows on the left, hotels and artists on the right.
+  const named = (items?: { name: string; place?: string | null }[] | null) =>
+    (items || []).map((v) => (v.place ? `${v.name} — ${v.place}` : v.name))
+  const introLeft = [...named(residencies?.venues), ...named(career?.shows)]
+  const introRight = [...named(career?.hotels), ...artists.map((a) => (a.country ? `${a.name} — ${a.country}` : a.name))]
 
   return (
     <>
-      <Header locale={locale} t={t} logoUrl={media(site.logo)?.url} />
+      {intro?.enabled !== false && (
+        <>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{var d=document.documentElement;d.classList.add(sessionStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?'intro-skip':'intro-active')}catch(e){}`,
+            }}
+          />
+          <noscript>
+            <style>{'.splash{display:none}'}</style>
+          </noscript>
+          <Splash
+            statement={intro?.statement || t.introStatement}
+            left={introLeft}
+            right={introRight}
+            tapLabel={t.introTap}
+            skipLabel={t.introSkip}
+          />
+        </>
+      )}
+      <Header locale={locale} t={t} logoUrl={logoUrl} />
       <Reveal />
 
       <Hero
         t={t}
         videoUrl={media(hero?.video)?.url}
+        layeredUrl={media(hero?.layeredVideo)?.url}
         posterUrl={media(hero?.poster)?.sizes?.large?.url || media(hero?.poster)?.url}
-        tagline={hero?.tagline}
-        location={hero?.location}
+        logoUrl={logoUrl}
       />
 
       <main>

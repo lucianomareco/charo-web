@@ -158,8 +158,7 @@ a {
   }
   body::after,
   .marquee-track,
-  .vinyl-disc,
-  .hero-title span {
+  .hero-title img {
     animation: none !important;
   }
   html {
@@ -193,7 +192,7 @@ a {
 }
 
 .brand img {
-  height: 30px;
+  height: 34px;
   width: auto;
 }
 
@@ -294,8 +293,8 @@ a {
   min-height: 560px;
   overflow: hidden;
   display: grid;
-  place-items: end start;
-  padding: 0 var(--pad) clamp(64px, 12vh, 120px);
+  place-items: center;
+  padding: 0 var(--pad);
   isolation: isolate;
 }
 
@@ -320,6 +319,49 @@ a {
   to { transform: scale(1); }
 }
 
+/* Layered hero: video background, logo, DJ cut-out, shade (back to front). */
+.hero-content {
+  position: relative;
+  z-index: -3;
+}
+
+.hero-media {
+  z-index: -4;
+}
+
+.hero-fg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  /* Must zoom exactly like .hero-media so the cut-out stays aligned. */
+  animation: heroZoom 18s ease-out both;
+}
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-media .hero-source {
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-media .hero-poster {
+  transition: opacity 0.4s;
+}
+
+.hero-media.is-live .hero-poster {
+  opacity: 0;
+}
+
 .hero-shade {
   position: absolute;
   inset: 0;
@@ -331,19 +373,16 @@ a {
 }
 
 .hero-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(5rem, 21vw, 22rem);
-  line-height: 0.8;
-  letter-spacing: -0.01em;
   margin: 0;
-  color: var(--ink);
-  text-shadow: 0 6px 40px rgba(10, 7, 16, 0.45);
-  display: flex;
+  line-height: 0;
+  /* Watermark: the big wordmark sits very faint over the video. */
+  opacity: 0.15;
 }
 
-.hero-title span {
-  display: inline-block;
+.hero-title img {
+  display: block;
+  width: min(80vw, 1100px);
+  height: auto;
   opacity: 0;
   transform: translateY(40%);
   filter: blur(12px);
@@ -356,28 +395,6 @@ a {
     transform: none;
     filter: blur(0);
   }
-}
-
-.hero-tagline {
-  margin: 1.6rem 0 0;
-  max-width: 34ch;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.1rem, 2vw, 1.6rem);
-  line-height: 1.35;
-  color: var(--ink);
-  opacity: 0;
-  animation: fadeUp 1.2s 0.9s var(--ease) forwards;
-}
-
-.hero .eyebrow {
-  opacity: 0;
-  animation: fadeUp 1.2s 0.1s var(--ease) forwards;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
 }
 
 .scroll-cue {
@@ -408,63 +425,6 @@ a {
   50% { transform: scaleY(1); transform-origin: top; }
   51% { transform-origin: bottom; }
   100% { transform: scaleY(0); transform-origin: bottom; }
-}
-
-/* vinyl sound toggle */
-.vinyl {
-  position: absolute;
-  right: var(--pad);
-  bottom: clamp(64px, 12vh, 120px);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: none;
-  border: 0;
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-}
-
-.vinyl-disc {
-  width: clamp(64px, 7vw, 92px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, var(--amber) 0 14%, #120c1d 15% 17%, transparent 18%),
-    repeating-radial-gradient(circle, #111 0 2px, #1d1726 2px 4px);
-  box-shadow: 0 0 0 1px var(--line), 0 10px 40px rgba(224, 33, 138, 0.35);
-  animation: spin 4s linear infinite;
-  animation-play-state: paused;
-}
-
-.vinyl.is-playing .vinyl-disc {
-  animation-play-state: running;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.vinyl-label {
-  order: -1;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-
-.vinyl:hover .vinyl-label {
-  color: var(--amber);
-}
-
-@media (max-width: 640px) {
-  .vinyl {
-    bottom: auto;
-    top: 90px;
-  }
-  .vinyl-label {
-    display: none;
-  }
 }
 
 /* ---------- sections ---------- */
@@ -1037,4 +997,224 @@ a.press-card:hover {
 
 .footer a {
   font-size: 1rem;
+}
+
+/* ---------- intro splash ---------- */
+html.intro-active {
+  overflow: hidden;
+}
+
+/* Hold the hero entrance until the intro hands over. */
+html.intro-active:not(.intro-reveal) .hero-title img {
+  animation-play-state: paused;
+}
+
+html.intro-skip .splash,
+html.intro-done .splash {
+  display: none;
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background: #ff0063;
+  cursor: pointer;
+}
+
+html:not(.intro-active) .splash {
+  visibility: hidden;
+}
+
+.splash > :not(button) {
+  pointer-events: none;
+}
+
+.splash-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Blob background, same recipe and colours as the reference intro. */
+.splash-blobs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.splash-blob {
+  position: absolute;
+  border-radius: 43% 57% 65% 35% / 55% 45% 61% 39%;
+  opacity: 0.85;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: splashSweep infinite alternate ease-in-out;
+}
+
+.splash-blob.b1 { width: 90vw; height: 90vh; background: #ff126f; top: -10vh; left: -10vw; filter: blur(80px); animation-duration: 25s; }
+.splash-blob.b2 { width: 45vw; height: 45vw; background: #a3003f; top: 10vh; left: 10vw; filter: blur(50px); animation-duration: 15s; }
+.splash-blob.b3 { width: 25vw; height: 30vw; background: #ff126f; bottom: 0; right: 10vw; filter: blur(40px); animation-duration: 8s; animation-direction: alternate-reverse; }
+.splash-blob.b4 {
+  width: 60vw;
+  height: 50vh;
+  background: #a3003f;
+  top: 40vh;
+  right: -10vw;
+  filter: blur(60px);
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  animation: splashFig8 20s infinite linear;
+}
+.splash-blob.b5 { width: 35vw; height: 35vw; background: #ff126f; top: 50vh; left: 50vw; filter: blur(45px); animation-duration: 11s; }
+
+.splash-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 30%, #590224d9 130%);
+}
+
+@keyframes splashSweep {
+  0% { transform: translate3d(0, 0, 0) scale(0.8) rotate(0deg); }
+  50% { transform: translate3d(30vw, 20vh, 0) scale(1.5) rotate(90deg); }
+  100% { transform: translate3d(-20vw, 40vh, 0) scale(0.9) rotate(180deg); }
+}
+
+@keyframes splashFig8 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(-40vw, -30vh, 0) scale(1.2); }
+  50% { transform: translate3d(-80vw, 0, 0) scale(0.9); }
+  75% { transform: translate3d(-40vw, 30vh, 0) scale(1.3); }
+}
+
+.splash-list {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Same type and colour as the statement. */
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #3ffbbf;
+  visibility: hidden;
+}
+
+.splash-list.left {
+  left: var(--pad);
+}
+
+.splash-list.right {
+  right: var(--pad);
+  text-align: right;
+}
+
+.splash-list li {
+  max-width: 36ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.splash-list li span {
+  margin-right: 1.2em;
+  opacity: 0.55;
+}
+
+.splash-statement {
+  position: absolute;
+  /* Centred on screen; lines stay right-aligned inside the block. */
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  max-width: min(15ch, 78vw);
+  margin: auto;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.6vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-align: right;
+  text-transform: uppercase;
+  color: #3ffbbf;
+  visibility: hidden;
+}
+
+.splash-statement em {
+  font-style: italic;
+  text-transform: none;
+}
+
+.splash-line {
+  position: relative;
+  display: block;
+}
+
+.splash-line-mask {
+  position: absolute;
+  inset: 0.04em -0.12em 0.02em;
+  background: #3ffbbf;
+  transform: scaleX(0);
+}
+
+.splash-tap,
+.splash-skip {
+  position: absolute;
+  border: 0;
+  background: none;
+  color: #fff1dc;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.splash-tap {
+  left: 50%;
+  bottom: clamp(48px, 12vh, 110px);
+  transform: translateX(-50%);
+  padding: 18px 24px;
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+  animation: tapPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tapPulse {
+  50% { opacity: 0.55; }
+}
+
+.splash-skip {
+  right: var(--pad);
+  top: 22px;
+  padding: 8px 0;
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.splash-skip:hover,
+.splash-skip:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .splash-statement {
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+  .splash-list {
+    font-size: 10px;
+  }
+  .splash-list.right {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
 }

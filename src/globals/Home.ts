@@ -68,9 +68,45 @@ export const Home: GlobalConfig = {
                 ),
               },
             },
+            {
+              name: 'layeredVideo',
+              label: L('Video con la DJ recortada (logo detrás de ella)', 'Video with the DJ cut out (logo behind her)'),
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description: L(
+                  'Opcional. Formato "stacked alpha": el video arriba y la máscara de la DJ (mitad de tamaño) abajo a la izquierda. Si está cargado, reemplaza al video de fondo y el logo grande queda entre el mar y la DJ.',
+                  'Optional. "Stacked alpha" format: the video on top and the DJ matte (half size) bottom-left. When set, it replaces the background video and the big logo sits between the sea and the DJ.',
+                ),
+              },
+            },
             image('poster', 'Imagen mientras carga el video', 'Image shown while the video loads'),
             { name: 'tagline', label: L('Frase', 'Tagline'), type: 'text', localized: true },
             { name: 'location', label: L('Ubicación', 'Location'), type: 'text', localized: true },
+          ],
+        },
+        {
+          name: 'intro',
+          label: L('Intro', 'Intro'),
+          fields: [
+            {
+              name: 'enabled',
+              label: L('Mostrar la intro al entrar', 'Show the intro on arrival'),
+              type: 'checkbox',
+              defaultValue: true,
+            },
+            {
+              name: 'statement',
+              label: L('Frase de la intro', 'Intro statement'),
+              type: 'textarea',
+              localized: true,
+              admin: {
+                description: L(
+                  'Poné entre asteriscos las palabras en cursiva, por ejemplo: Música para el momento en que el sol *se va*.',
+                  'Wrap italic words in asterisks, e.g. Music for the moment the sun *goes down*.',
+                ),
+              },
+            },
           ],
         },
         {

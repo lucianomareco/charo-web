@@ -378,9 +378,20 @@ export interface Home {
      * Ideal: 30–90 s, 1080p, under 40 MB. Starts muted; visitors unmute it with the button.
      */
     video?: (number | null) | Media;
+    /**
+     * Optional. "Stacked alpha" format: the video on top and the DJ matte (half size) bottom-left. When set, it replaces the background video and the big logo sits between the sea and the DJ.
+     */
+    layeredVideo?: (number | null) | Media;
     poster?: (number | null) | Media;
     tagline?: string | null;
     location?: string | null;
+  };
+  intro?: {
+    enabled?: boolean | null;
+    /**
+     * Wrap italic words in asterisks, e.g. Music for the moment the sun *goes down*.
+     */
+    statement?: string | null;
   };
   bio?: {
     heading?: string | null;
@@ -530,9 +541,16 @@ export interface HomeSelect<T extends boolean = true> {
     | T
     | {
         video?: T;
+        layeredVideo?: T;
         poster?: T;
         tagline?: T;
         location?: T;
+      };
+  intro?:
+    | T
+    | {
+        enabled?: T;
+        statement?: T;
       };
   bio?:
     | T

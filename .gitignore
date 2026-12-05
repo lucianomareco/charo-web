@@ -56,3 +56,6 @@ seed.log
 
 .vercel
 .env*.local
+
+# hero-matte models and intermediate videos
+/tools/hero-matte/.work

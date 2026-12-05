@@ -8,9 +8,10 @@ export const isLocale = (value: string): value is Locale =>
 export const ui = {
   es: {
     nav: { bio: 'Bio', music: 'Música', production: 'Zodiac', career: 'Trayectoria', gallery: 'Galería', contact: 'Booking' },
-    soundOn: 'Escuchar el set',
-    soundOff: 'Silenciar',
     scroll: 'Scroll',
+    introTap: 'Tocá para escuchar',
+    introSkip: 'Saltar intro',
+    introStatement: 'Música para el momento en que el sol *se va* y empieza la noche.',
     bookNow: 'Escribir a booking',
     shows: 'Presentaciones',
     hotels: 'Hoteles',
@@ -24,9 +25,10 @@ export const ui = {
   },
   en: {
     nav: { bio: 'Bio', music: 'Music', production: 'Zodiac', career: 'Career', gallery: 'Gallery', contact: 'Booking' },
-    soundOn: 'Play the set',
-    soundOff: 'Mute',
     scroll: 'Scroll',
+    introTap: 'Tap to listen',
+    introSkip: 'Skip intro',
+    introStatement: 'Music for the moment the sun *goes down* and the night begins.',
     bookNow: 'Email booking',
     shows: 'Shows',
     hotels: 'Hotels',

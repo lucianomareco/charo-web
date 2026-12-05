@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Bodoni_Moda, Montserrat } from 'next/font/google'
+import { Bodoni_Moda, IBM_Plex_Mono, Montserrat } from 'next/font/google'
 import React from 'react'
 import { getContent, media } from '@/lib/content'
 import { isLocale, locales } from '@/lib/i18n'
@@ -8,6 +8,7 @@ import '../styles.css'
 
 const display = Bodoni_Moda({ subsets: ['latin'], variable: '--font-display', style: ['normal', 'italic'] })
 const sans = Montserrat({ subsets: ['latin'], variable: '--font-sans', weight: ['300', '400', '500', '600'] })
+const mono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--font-mono', weight: ['400'] })
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
@@ -35,7 +36,8 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   return (
-    <html lang={locale} className={`${display.variable} ${sans.variable}`}>
+    // The inline intro script adds classes to <html> before hydration.
+    <html lang={locale} className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   )
