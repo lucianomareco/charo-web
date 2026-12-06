@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Hero } from '@/components/Hero'
 import { Motion } from '@/components/Motion'
+import { Reel } from '@/components/Reel'
 import { Reveal } from '@/components/Reveal'
 import { Splash } from '@/components/Splash'
 import { navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
@@ -156,28 +157,29 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                 </a>
               </h2>
               <div className="scene-bottom">
+                <a className="scene-cta" href={galleryHref} data-in>
+                  [ {t.seeGallery} ]
+                </a>
                 {galleryImages.length > 0 && (
-                  <div className="reel" data-in>
-                    <div className="reel-track" style={{ ['--n' as string]: galleryImages.length }}>
+                  <div className="reel-wrap" data-in>
+                    <Reel>
                       {[0, 1].map((k) =>
                         galleryImages.map((img, i) => (
                           <a
                             key={`${k}-${img.id}`}
                             className="reel-card"
                             href={galleryHref}
+                            draggable={false}
                             aria-hidden={k === 1 || undefined}
                             tabIndex={k === 1 ? -1 : undefined}
                           >
-                            <Pic m={img} sizes="(min-width: 900px) 18vw, 42vw" eager={k === 0 && i < 4} />
+                            <Pic m={img} sizes="(min-width: 900px) 18vw, 50vw" eager={k === 0 && i < 4} />
                           </a>
                         )),
                       )}
-                    </div>
+                    </Reel>
                   </div>
                 )}
-                <a className="scene-cta" href={galleryHref} data-in>
-                  [ {t.seeGallery} ]
-                </a>
               </div>
             </div>
           </section>

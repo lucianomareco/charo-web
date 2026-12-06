@@ -1847,28 +1847,38 @@ html.has-flow .screen.is-active [data-in] {
   gap: clamp(12px, 2vh, 22px);
 }
 
-/* Strip of photo cards drifting right to left; pauses on hover. */
-.reel {
+/* Strip of photo cards: drifts on its own, swipe or drag to move it. */
+.reel-wrap {
   margin: 0 calc(var(--pad) * -1);
-  overflow: hidden;
+}
+
+.reel {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.reel::-webkit-scrollbar {
+  display: none;
+}
+
+.reel:active {
+  cursor: grabbing;
 }
 
 .reel-track {
   display: flex;
   gap: clamp(8px, 1vw, 14px);
   width: max-content;
-  padding-left: clamp(8px, 1vw, 14px);
-  animation: reel calc(var(--n, 10) * 4.5s) linear infinite;
+  padding: 0 clamp(8px, 1vw, 14px);
 }
 
-.reel:hover .reel-track {
-  animation-play-state: paused;
-}
-
-@keyframes reel {
-  to {
-    transform: translateX(-50%);
-  }
+.reel-card img {
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .reel-card {
@@ -1888,6 +1898,10 @@ html.has-flow .screen.is-active [data-in] {
 
 .reel-card:hover img {
   transform: scale(1.05);
+}
+
+.scene-cta {
+  align-self: flex-end;
 }
 
 .scene-cta,
