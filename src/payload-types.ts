@@ -390,6 +390,7 @@ export interface Home {
     charo?: string | null;
     scene?: string | null;
     booking?: string | null;
+    sceneImage?: (number | null) | Media;
   };
   intro?: {
     enabled?: boolean | null;
@@ -557,6 +558,7 @@ export interface HomeSelect<T extends boolean = true> {
         charo?: T;
         scene?: T;
         booking?: T;
+        sceneImage?: T;
       };
   intro?:
     | T

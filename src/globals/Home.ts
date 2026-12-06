@@ -96,6 +96,12 @@ export const Home: GlobalConfig = {
             { name: 'charo', label: L('Pantalla 2 · Bio', 'Screen 2 · Bio'), type: 'textarea', localized: true },
             { name: 'scene', label: L('Pantalla 3 · Trayectoria', 'Screen 3 · Career'), type: 'textarea', localized: true },
             { name: 'booking', label: L('Pantalla 4 · Booking', 'Screen 4 · Booking'), type: 'textarea', localized: true },
+            {
+              name: 'sceneImage',
+              label: L('Foto de fondo · Pantalla 3', 'Background photo · Screen 3'),
+              type: 'upload',
+              relationTo: 'media',
+            },
           ],
         },
         {

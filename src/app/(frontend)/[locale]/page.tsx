@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound()
   const t = ui[locale]
   const { home, site } = await getContent(locale)
-  const { hero, bio, residencies, production, career, lineup, gallery, contact, screens } = home
+  const { hero, bio, residencies, career, lineup, contact, screens } = home
 
   const socials = socialsOf(site)
   const logoUrl = media(site.logo)?.url || '/charo-logo.png'
@@ -33,17 +33,25 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const introRight = [...named(career?.hotels), ...artists.map((a) => (a.country ? `${a.name} — ${a.country}` : a.name))]
   const links = navLinks(locale, t, true)
   const bioParas = paragraphs(bio?.body)
-  const counts = [
-    [residencies?.venues?.length, t.counts.residencies],
-    [career?.shows?.length, t.counts.shows],
-    [career?.hotels?.length, t.counts.hotels],
-    [career?.brands?.length, t.counts.brands],
-  ].filter(([n]) => n) as [number, string][]
-  const cards = [
-    { href: pageHref(locale, 'career'), label: t.cards.career, image: residencies?.image },
-    { href: pageHref(locale, 'zodiac'), label: t.cards.zodiac, image: production?.editions?.[0]?.image },
-    { href: pageHref(locale, 'gallery'), label: t.cards.gallery, image: gallery?.images?.[0] },
+  type Credit = { name: string; place?: string | null }
+  const lists = [
+    { key: 'residencies', label: t.counts.residencies, items: (residencies?.venues || []) as Credit[], max: 4 },
+    { key: 'shows', label: t.counts.shows, items: (career?.shows || []) as Credit[], max: 6 },
+    { key: 'hotels', label: t.counts.hotels, items: (career?.hotels || []) as Credit[], max: 6 },
+    {
+      key: 'brands',
+      label: t.counts.brands,
+      items: (career?.brands || []).map((b) => ({ name: b.name, place: b.detail })) as Credit[],
+      max: 4,
+    },
+  ].filter((l) => l.items.length)
+  const totalPlaces = lists.reduce((n, l) => n + l.items.length, 0)
+  const sceneLinks = [
+    { href: pageHref(locale, 'career'), label: t.cards.career, short: t.nav.career },
+    { href: pageHref(locale, 'zodiac'), label: t.cards.zodiac, short: t.nav.zodiac },
+    { href: pageHref(locale, 'gallery'), label: t.cards.gallery, short: t.nav.gallery },
   ]
+  const sceneImage = screens?.sceneImage || bio?.image
   const videoUrl = media(hero?.video)?.url
   const posterUrl = media(hero?.poster)?.sizes?.large?.url || media(hero?.poster)?.url
 
@@ -133,35 +141,63 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             </div>
           </section>
 
-          {/* 3 · CAREER (enters from the side) */}
+          {/* 3 · CAREER (enters from the side) — over the portrait, set like
+              productionportugal.com's "We bring" screen: statement, a ruled
+              hook line, then numbered credit lists like a tracklist. */}
           <section className="screen screen-scene" id="escena" aria-label={t.screenScene}>
-            <div className="screen-body">
-              <p className="screen-eyebrow" data-in>
-                02 — {t.screenScene}
-              </p>
-              <h2 className="screen-statement">
-                <Stars text={screens?.scene || t.sceneStatement} />
-              </h2>
-              {counts.length > 0 && (
-                <dl className="screen-counts" data-in>
-                  {counts.map(([n, label]) => (
-                    <div key={label}>
-                      <dt>{n}</dt>
-                      <dd>{label}</dd>
+            {sceneImage && (
+              <div className="scene-photo" aria-hidden="true">
+                <Pic m={sceneImage} sizes="100vw" />
+              </div>
+            )}
+            <div className="screen-shade scene-shade" aria-hidden="true" />
+            <div className="screen-body scene-body">
+              <div className="scene-top">
+                <h2 className="screen-statement">
+                  <Stars text={screens?.scene || t.sceneStatement} />
+                </h2>
+              </div>
+              <div className="scene-bottom">
+                <p className="scene-hook" data-in>
+                  <span>
+                    {totalPlaces}+ {t.places}
+                  </span>
+                  <span className="scene-rule" aria-hidden="true" />
+                  <span>{t.sceneWhere}</span>
+                </p>
+                <div className="scene-lists">
+                  {lists.map((l, li) => (
+                    <div key={l.key} className={`scene-list scene-list-${l.key}`} data-in style={{ ['--i' as string]: li }}>
+                      <p className="scene-list-head">
+                        {l.label} <sup>({String(l.items.length).padStart(2, '0')})</sup>
+                      </p>
+                      <ol>
+                        {l.items.slice(0, l.max).map((v, i) => (
+                          <li key={i}>
+                            <span className="scene-n">{String(i + 1).padStart(2, '0')}</span>
+                            <span className="scene-name">{v.name}</span>
+                            {v.place && <span className="scene-place">{v.place}</span>}
+                          </li>
+                        ))}
+                        {l.items.length > l.max && (
+                          <li className="scene-more">
+                            <span className="scene-n">+{l.items.length - l.max}</span>
+                            <a href={pageHref(locale, 'career')}>{t.more}</a>
+                          </li>
+                        )}
+                      </ol>
                     </div>
                   ))}
-                </dl>
-              )}
-              <nav className="screen-cards" aria-label={t.screenScene}>
-                {cards.map((c, i) => (
-                  <a key={c.href} className="screen-card" href={c.href} data-in style={{ ['--i' as string]: i }}>
-                    <Pic m={c.image} sizes="(min-width: 900px) 30vw, 33vw" />
-                    <span className="screen-card-label">
-                      {c.label} <span aria-hidden>→</span>
-                    </span>
-                  </a>
-                ))}
-              </nav>
+                </div>
+                <nav className="scene-links" aria-label={t.screenScene} data-in>
+                  {sceneLinks.map((c) => (
+                    <a key={c.href} href={c.href}>
+                      [ <span className="scene-link-long">{c.label}</span>
+                      <span className="scene-link-short">{c.short}</span> ]
+                    </a>
+                  ))}
+                </nav>
+              </div>
             </div>
           </section>
 
@@ -172,9 +208,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             )}
             <div className="screen-shade" aria-hidden="true" />
             <div className="screen-body">
-              <p className="screen-eyebrow" data-in>
-                03 — {contact?.heading || t.screenBooking}
-              </p>
               <h2 className="screen-statement">
                 <Stars text={screens?.booking || t.bookingStatement} />
               </h2>

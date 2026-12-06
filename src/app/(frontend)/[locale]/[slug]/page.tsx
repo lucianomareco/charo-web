@@ -84,7 +84,6 @@ export default async function DetailPage({ params }: Params) {
 
         <nav className="detail-next" aria-label={t.next}>
           <a className="detail-next-link" href={pageHref(locale, next)}>
-            <span className="eyebrow">{t.next}</span>
             <span className="detail-next-title">
               {t.nav[next]} <span aria-hidden>→</span>
             </span>

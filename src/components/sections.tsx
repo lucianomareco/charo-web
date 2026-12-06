@@ -183,9 +183,6 @@ export function ProductionSection({ home, t }: P) {
       </div>
       {!!production?.editions?.length && (
         <>
-          <p className="eyebrow" data-reveal>
-            The Zodiac Ritual · {t.editions}
-          </p>
           <div className="editions">
             {production.editions.map((e, i) => (
               <article key={e.id} className="edition" data-reveal style={{ transitionDelay: `${i * 0.1}s` }}>
@@ -275,8 +272,8 @@ export function PressSection({ home, t }: P) {
             <>
               <Pic m={item.image} sizes="(min-width: 900px) 30vw, 100vw" />
               <div>
-                <p className="eyebrow">{item.outlet}</p>
                 {item.title && <h3>{item.title}</h3>}
+                <p className="press-outlet">{item.outlet}</p>
                 {item.url && <span className="link">{t.readMore} ↗</span>}
               </div>
             </>
