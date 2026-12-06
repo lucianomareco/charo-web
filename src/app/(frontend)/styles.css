@@ -1608,7 +1608,8 @@ html.has-stage .screen-hero .hero {
 .screen-hero { z-index: 1; }
 .screen-charo { z-index: 2; }
 .screen-scene { z-index: 3; }
-.screen-booking { z-index: 4; }
+.screen-career { z-index: 4; }
+.screen-booking { z-index: 5; }
 
 /* Content of a screen plays in once it has arrived. */
 html.has-stage .screen [data-in] {
@@ -1801,15 +1802,6 @@ html.has-stage .screen.is-active [data-in] {
   .charo-lead-2 {
     display: none;
   }
-  .screen-scene .screen-statement.screen-statement {
-    font-size: min(8vw, 4.4svh);
-  }
-  .scene-list-hotels li:nth-child(n + 5):not(.scene-more) {
-    display: none;
-  }
-  .scene-list-hotels .scene-more {
-    display: none;
-  }
 }
 
 
@@ -1832,7 +1824,7 @@ html.has-stage .screen.is-active [data-in] {
 
 
 
-/* 3 · career: enters from the side, over the portrait */
+/* 3 · gallery: enters from the side, over the portrait */
 .screen-scene {
   background: #120814;
   color: #fff;
@@ -1852,153 +1844,154 @@ html.has-stage .screen.is-active [data-in] {
 
 .scene-shade {
   background:
-    linear-gradient(90deg, rgba(10, 4, 12, 0.7), rgba(10, 4, 12, 0) 55%),
-    linear-gradient(180deg, rgba(10, 4, 12, 0.35), rgba(10, 4, 12, 0) 30%, rgba(10, 4, 12, 0.55) 55%, rgba(10, 4, 12, 0.94));
+    linear-gradient(90deg, rgba(10, 4, 12, 0.55), rgba(10, 4, 12, 0) 50%),
+    linear-gradient(180deg, rgba(10, 4, 12, 0.3), rgba(10, 4, 12, 0) 30%, rgba(10, 4, 12, 0) 55%, rgba(10, 4, 12, 0.85));
 }
 
 .scene-body {
   justify-content: space-between;
 }
 
-.scene-top {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 2vh, 22px);
-}
-
 .screen-scene .screen-statement {
-  max-width: 13ch;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: clamp(2rem, min(4.6vw, 7vh), 5.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.05em;
-}
-
-.screen-scene .screen-statement em {
+  max-width: none;
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: clamp(4rem, min(11vw, 17vh), 11rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
 }
 
 .scene-bottom {
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2.2vh, 24px);
+  gap: clamp(12px, 2vh, 22px);
 }
 
-/* "34+ lugares ———— Argentina · México · Estados Unidos" */
-.scene-hook {
+/* Strip of photo cards drifting right to left; pauses on hover. */
+.reel {
+  margin: 0 calc(var(--pad) * -1);
+  overflow: hidden;
+}
+
+.reel-track {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
+  gap: clamp(8px, 1vw, 14px);
+  width: max-content;
+  padding-left: clamp(8px, 1vw, 14px);
+  animation: reel calc(var(--n, 10) * 4.5s) linear infinite;
+}
+
+.reel:hover .reel-track {
+  animation-play-state: paused;
+}
+
+@keyframes reel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.reel-card {
+  flex: none;
+  width: clamp(150px, 17vw, 260px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reel-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+
+.reel-card:hover img {
+  transform: scale(1.05);
+}
+
+.scene-cta,
+.credit-more {
+  width: fit-content;
   font-weight: 600;
   font-size: clamp(0.78rem, 1vw, 1rem);
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  transition: color 0.3s;
 }
 
-.scene-rule {
-  flex: 1;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+.scene-cta:hover,
+.credit-more:hover {
+  color: #3ffbbf;
 }
 
-.scene-lists {
+/* 4 · career: black, three credit lists on a diagonal */
+.screen-career {
+  background: #000;
+  color: #fff;
+}
+
+.career-body {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 2.4vw, 40px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: clamp(20px, 4vw, 64px);
 }
 
-.scene-list-head {
-  margin: 0 0 8px;
-  padding-bottom: 6px;
+.credit { grid-row: 1; }
+.credit-1 { grid-column: 1; align-self: start; }
+.credit-2 { grid-column: 2; align-self: center; }
+.credit-3 { grid-column: 3; align-self: end; }
+
+.credit-head {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.6vw, 2.6rem);
   line-height: 1;
 }
 
-.scene-list-head sup {
+.credit-head sup {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-style: normal;
-  font-size: 0.5em;
-  vertical-align: 0.8em;
-  opacity: 0.75;
+  font-size: 0.4em;
+  vertical-align: 1em;
+  opacity: 0.7;
 }
 
-.scene-list ol {
-  margin: 0;
+.credit ol {
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
 }
 
-.scene-list li {
+.credit li {
   display: grid;
   grid-template-columns: 2.2em minmax(0, 1fr);
   column-gap: 4px;
-  padding: 2px 0;
-  font-size: clamp(0.7rem, 0.86vw, 0.86rem);
+  padding: 3px 0;
+  font-size: clamp(0.74rem, 0.9vw, 0.9rem);
   line-height: 1.2;
 }
 
-.scene-n {
+.credit-n {
   font-family: var(--font-mono), ui-monospace, monospace;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
-.scene-name {
+.credit-name {
   font-weight: 600;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.scene-place {
+.credit-place {
   grid-column: 2;
-  opacity: 0.65;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.scene-more a {
-  font-weight: 600;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.scene-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 20px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
-  font-weight: 600;
-  font-size: clamp(0.74rem, 1vw, 1rem);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-.scene-link-short {
-  display: none;
-}
-
-.scene-links a,
-.scene-more a {
-  transition: color 0.3s;
-}
-
-.scene-links a:hover,
-.scene-more a:hover {
-  color: #3ffbbf;
+  opacity: 0.6;
 }
 
 /* 4 · booking: over the set video */
@@ -2063,37 +2056,39 @@ html.has-stage .screen.is-active [data-in] {
     object-position: 50% 30%;
   }
   .scene-shade {
-    background: linear-gradient(180deg, rgba(10, 4, 12, 0.45), rgba(10, 4, 12, 0) 18%, rgba(10, 4, 12, 0) 34%, rgba(10, 4, 12, 0.8) 52%, rgba(10, 4, 12, 0.96) 70%);
-  }
-  .scene-body {
-    justify-content: flex-end;
-  }
-  .scene-link-long {
-    display: none;
-  }
-  .scene-link-short {
-    display: inline;
+    background: linear-gradient(180deg, rgba(10, 4, 12, 0.45), rgba(10, 4, 12, 0) 20%, rgba(10, 4, 12, 0) 45%, rgba(10, 4, 12, 0.85) 75%);
   }
   .screen-scene .screen-statement {
-    font-size: min(9.4vw, 5.2svh);
+    font-size: 4.4rem;
   }
-  .scene-lists {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+  .reel-card {
+    width: 50vw;
+    aspect-ratio: 3 / 2;
   }
-  .scene-list-shows,
-  .scene-list-brands {
+  .scene-body {
+    padding-bottom: 20px;
+  }
+  .scene-bottom {
+    gap: 10px;
+  }
+  .career-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .credit {
+    width: 66%;
+  }
+  .credit-1,
+  .credit-3 {
+    align-self: flex-start;
+  }
+  .credit-2 {
+    align-self: flex-end;
+  }
+  .credit-place {
     display: none;
-  }
-  .scene-place {
-    display: none;
-  }
-  .scene-hook {
-    font-size: 0.66rem;
-  }
-  .scene-links {
-    flex-wrap: nowrap;
-    font-size: 0.7rem;
   }
   .screen-text {
     -webkit-line-clamp: 3;

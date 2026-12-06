@@ -94,7 +94,7 @@ export const Home: GlobalConfig = {
           ),
           fields: [
             { name: 'charo', label: L('Pantalla 2 · Bio', 'Screen 2 · Bio'), type: 'textarea', localized: true },
-            { name: 'scene', label: L('Pantalla 3 · Trayectoria', 'Screen 3 · Career'), type: 'textarea', localized: true },
+            { name: 'scene', label: L('Pantalla 3 · Galería (título)', 'Screen 3 · Gallery (title)'), type: 'textarea', localized: true },
             { name: 'booking', label: L('Pantalla 4 · Booking', 'Screen 4 · Booking'), type: 'textarea', localized: true },
             {
               name: 'sceneImage',

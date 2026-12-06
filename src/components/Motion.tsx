@@ -8,7 +8,7 @@ import Lenis from 'lenis'
 
 // Page-wide motion, after productionportugal.com and guidosartoris.com:
 // - smooth scroll (Lenis) on fine pointers,
-// - the home as four pinned full screens with scroll-driven hand-overs,
+// - the home as pinned full screens with scroll-driven hand-overs,
 // - section titles wiped in line by line with the intro's cyan block, lists
 //   sliding in from the right,
 // - a pink curtain (5 bands) when jumping to a section or switching language,
@@ -100,17 +100,17 @@ function makeWipe(el: HTMLElement, splits: SplitText[]) {
   return tl
 }
 
-// Home: four full screens pinned in a sticky stage. Scrolling plays the
-// hand-overs (after productionportugal.com): screen 2 rises over the hero,
-// screen 3 slides in from the right, screen 4 rises. The covered screen
-// drifts a little and dims. Each screen's content plays when it arrives.
+// Home: full screens pinned in a sticky stage. Scrolling plays the
+// hand-overs (after productionportugal.com): each screen enters from below
+// or from the right (data-enter) while the covered one drifts and dims.
+// Each screen's content plays when it arrives.
 const HOLD = 0.45 // rest between hand-overs, in screen heights of scroll
 
 function setupStage(cleanups: (() => void)[]) {
   const stage = document.querySelector<HTMLElement>('.stage')
   if (!stage) return
   const screens = Array.from(stage.querySelectorAll<HTMLElement>('.screen'))
-  if (screens.length !== 4 || reducedMotion()) return
+  if (screens.length < 2 || reducedMotion()) return
   const html = document.documentElement
   html.classList.add('has-stage')
 
@@ -136,30 +136,23 @@ function setupStage(cleanups: (() => void)[]) {
     }
   }
 
-  gsap.set(screens[1], { yPercent: 100 })
-  gsap.set(screens[2], { xPercent: 100 })
-  gsap.set(screens[3], { yPercent: 100 })
   const tl = gsap.timeline({ defaults: { ease: 'none' } })
   tl.addLabel('s0')
-    .to({}, { duration: HOLD * 0.6 })
-    .to(screens[1], { yPercent: 0, duration: 1 })
-    .to(screens[0], { yPercent: -12, duration: 1 }, '<')
-    .to(dims[0], { opacity: 0.6, duration: 1 }, '<')
-    .addLabel('s1')
-    .to({}, { duration: HOLD })
-    .to(screens[2], { xPercent: 0, duration: 1 })
-    .to(screens[1], { xPercent: -28, duration: 1 }, '<')
-    .to(dims[1], { opacity: 0.6, duration: 1 }, '<')
-    .addLabel('s2')
-    .to({}, { duration: HOLD })
-    .to(screens[3], { yPercent: 0, duration: 1 })
-    .to(screens[2], { yPercent: -12, duration: 1 }, '<')
-    .to(dims[2], { opacity: 0.6, duration: 1 }, '<')
-    .addLabel('s3')
-    .to({}, { duration: HOLD * 0.4 })
+  screens.forEach((s, i) => {
+    s.style.zIndex = String(i + 1)
+    if (!i) return
+    const side = s.dataset.enter === 'right'
+    gsap.set(s, side ? { xPercent: 100 } : { yPercent: 100 })
+    tl.to({}, { duration: i === 1 ? HOLD * 0.6 : HOLD })
+      .to(s, side ? { xPercent: 0, duration: 1 } : { yPercent: 0, duration: 1 })
+      .to(screens[i - 1], side ? { xPercent: -28, duration: 1 } : { yPercent: -12, duration: 1 }, '<')
+      .to(dims[i - 1], { opacity: 0.6, duration: 1 }, '<')
+      .addLabel(`s${i}`)
+  })
+  tl.to({}, { duration: HOLD * 0.4 })
   const total = tl.duration()
   stage.style.setProperty('--stage-units', String(total))
-  const labels = ['s0', 's1', 's2', 's3'].map((l) => tl.labels[l])
+  const labels = screens.map((_, i) => tl.labels[`s${i}`])
 
   const st = ScrollTrigger.create({
     trigger: stage,
@@ -190,7 +183,7 @@ function setupStage(cleanups: (() => void)[]) {
     tl.kill()
     splits.forEach((sp) => sp.revert())
     dims.forEach((d) => d.remove())
-    gsap.set(screens, { clearProps: 'transform' })
+    gsap.set(screens, { clearProps: 'transform,zIndex' })
     screens.forEach((s) => {
       s.classList.remove('is-active')
       delete s.dataset.scrollY

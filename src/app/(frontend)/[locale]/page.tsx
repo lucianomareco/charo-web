@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound()
   const t = ui[locale]
   const { home, site } = await getContent(locale)
-  const { hero, bio, residencies, career, lineup, contact, screens } = home
+  const { hero, bio, residencies, career, lineup, gallery, contact, screens } = home
 
   const socials = socialsOf(site)
   const logoUrl = media(site.logo)?.url || '/charo-logo.png'
@@ -36,8 +36,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   type Credit = { name: string; place?: string | null }
   const lists = [
     { key: 'residencies', label: t.counts.residencies, items: (residencies?.venues || []) as Credit[], max: 4 },
-    { key: 'shows', label: t.counts.shows, items: (career?.shows || []) as Credit[], max: 6 },
-    { key: 'hotels', label: t.counts.hotels, items: (career?.hotels || []) as Credit[], max: 6 },
+    { key: 'hotels', label: t.counts.hotels, items: (career?.hotels || []) as Credit[], max: 5 },
     {
       key: 'brands',
       label: t.counts.brands,
@@ -45,12 +44,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       max: 4,
     },
   ].filter((l) => l.items.length)
-  const totalPlaces = lists.reduce((n, l) => n + l.items.length, 0)
-  const sceneLinks = [
-    { href: pageHref(locale, 'career'), label: t.cards.career, short: t.nav.career },
-    { href: pageHref(locale, 'zodiac'), label: t.cards.zodiac, short: t.nav.zodiac },
-    { href: pageHref(locale, 'gallery'), label: t.cards.gallery, short: t.nav.gallery },
-  ]
+  const galleryImages = (gallery?.images || []).map(media).filter((m): m is NonNullable<typeof m> => !!m)
+  const galleryHref = pageHref(locale, 'gallery')
+  const careerHref = pageHref(locale, 'career')
   const sceneImage = screens?.sceneImage || bio?.image
   const videoUrl = media(hero?.video)?.url
   const posterUrl = media(hero?.poster)?.sizes?.large?.url || media(hero?.poster)?.url
@@ -97,7 +93,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           {/* 2 · BIO — laid out like productionportugal.com's second screen:
               big copy up top, a bracketed link band, the statement bottom-right. */}
-          <section className="screen screen-charo" id="charo" aria-label={t.screenBio}>
+          <section className="screen screen-charo" id="charo" data-enter="up" aria-label={t.screenBio}>
             <div className="screen-body charo-body">
               <div className="charo-top">
                 {bioParas.slice(0, 2).map((p, i) => (
@@ -141,10 +137,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             </div>
           </section>
 
-          {/* 3 · CAREER (enters from the side) — over the portrait, set like
-              productionportugal.com's "We bring" screen: statement, a ruled
-              hook line, then numbered credit lists like a tracklist. */}
-          <section className="screen screen-scene" id="escena" aria-label={t.screenScene}>
+          {/* 3 · GALLERY (enters from the side): the portrait behind, the title,
+              and a strip of photo cards drifting past. */}
+          <section className="screen screen-scene" id="galeria" data-enter="right" aria-label={t.nav.gallery}>
             {sceneImage && (
               <div className="scene-photo" aria-hidden="true">
                 <Pic m={sceneImage} sizes="100vw" />
@@ -152,57 +147,65 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             )}
             <div className="screen-shade scene-shade" aria-hidden="true" />
             <div className="screen-body scene-body">
-              <div className="scene-top">
-                <h2 className="screen-statement">
-                  <Stars text={screens?.scene || t.sceneStatement} />
-                </h2>
-              </div>
+              <h2 className="screen-statement">
+                <a href={galleryHref}>
+                  <Stars text={screens?.scene || gallery?.heading || t.nav.gallery} />
+                </a>
+              </h2>
               <div className="scene-bottom">
-                <p className="scene-hook" data-in>
-                  <span>
-                    {totalPlaces}+ {t.places}
-                  </span>
-                  <span className="scene-rule" aria-hidden="true" />
-                  <span>{t.sceneWhere}</span>
-                </p>
-                <div className="scene-lists">
-                  {lists.map((l, li) => (
-                    <div key={l.key} className={`scene-list scene-list-${l.key}`} data-in style={{ ['--i' as string]: li }}>
-                      <p className="scene-list-head">
-                        {l.label} <sup>({String(l.items.length).padStart(2, '0')})</sup>
-                      </p>
-                      <ol>
-                        {l.items.slice(0, l.max).map((v, i) => (
-                          <li key={i}>
-                            <span className="scene-n">{String(i + 1).padStart(2, '0')}</span>
-                            <span className="scene-name">{v.name}</span>
-                            {v.place && <span className="scene-place">{v.place}</span>}
-                          </li>
-                        ))}
-                        {l.items.length > l.max && (
-                          <li className="scene-more">
-                            <span className="scene-n">+{l.items.length - l.max}</span>
-                            <a href={pageHref(locale, 'career')}>{t.more}</a>
-                          </li>
-                        )}
-                      </ol>
+                {galleryImages.length > 0 && (
+                  <div className="reel" data-in>
+                    <div className="reel-track" style={{ ['--n' as string]: galleryImages.length }}>
+                      {[0, 1].map((k) =>
+                        galleryImages.map((img, i) => (
+                          <a
+                            key={`${k}-${img.id}`}
+                            className="reel-card"
+                            href={galleryHref}
+                            aria-hidden={k === 1 || undefined}
+                            tabIndex={k === 1 ? -1 : undefined}
+                          >
+                            <Pic m={img} sizes="(min-width: 900px) 18vw, 42vw" eager={k === 0 && i < 4} />
+                          </a>
+                        )),
+                      )}
                     </div>
-                  ))}
-                </div>
-                <nav className="scene-links" aria-label={t.screenScene} data-in>
-                  {sceneLinks.map((c) => (
-                    <a key={c.href} href={c.href}>
-                      [ <span className="scene-link-long">{c.label}</span>
-                      <span className="scene-link-short">{c.short}</span> ]
-                    </a>
-                  ))}
-                </nav>
+                  </div>
+                )}
+                <a className="scene-cta" href={galleryHref} data-in>
+                  [ {t.seeGallery} ]
+                </a>
               </div>
             </div>
           </section>
 
+          {/* 4 · CAREER: black page with three credit lists set on a diagonal. */}
+          <section className="screen screen-career" id="trayectoria" data-enter="up" aria-label={t.screenScene}>
+            <div className="screen-body career-body">
+              {lists.map((l, li) => (
+                <div key={l.key} className={`credit credit-${li + 1}`} data-in style={{ ['--i' as string]: li }}>
+                  <h3 className="credit-head">
+                    {l.label} <sup>({String(l.items.length).padStart(2, '0')})</sup>
+                  </h3>
+                  <ol>
+                    {l.items.slice(0, l.max).map((v, i) => (
+                      <li key={i}>
+                        <span className="credit-n">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="credit-name">{v.name}</span>
+                        {v.place && <span className="credit-place">{v.place}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                  <a className="credit-more" href={careerHref}>
+                    {l.items.length > l.max ? `+${l.items.length - l.max} ${t.more}` : t.seeMore} →
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* 4 · BOOKING */}
-          <section className="screen screen-booking" id="booking" aria-label={t.screenBooking}>
+          <section className="screen screen-booking" id="booking" data-enter="up" aria-label={t.screenBooking}>
             {videoUrl && (
               <video className="screen-video" src={videoUrl} poster={posterUrl || undefined} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
             )}
