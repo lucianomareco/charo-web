@@ -12,10 +12,8 @@ import { pageHref } from '@/lib/pages'
 
 export const revalidate = 3600
 
-// The home is four full screens (after productionportugal.com): hero, bio,
-// career and booking. Motion pins them and plays the hand-overs: screen 2
-// rises over the hero, screen 3 slides in from the right, screen 4 rises.
-// Each screen links to its detail page.
+// The home is five full screens: hero, bio, gallery, career and booking.
+// Screen 2 rises over the pinned hero; the rest scroll normally.
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
@@ -78,6 +76,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
       <div className="stage">
         <div className="stage-inner">
+          {/* The hero stays put while screen 2 slides over it; from there on
+              the screens simply follow one another. */}
+          <div className="stack-pair">
           {/* 1 · HERO */}
           <div className="screen screen-hero" id="inicio">
             <Hero
@@ -93,7 +94,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           {/* 2 · BIO — laid out like productionportugal.com's second screen:
               big copy up top, a bracketed link band, the statement bottom-right. */}
-          <section className="screen screen-charo" id="charo" data-enter="up" aria-label={t.screenBio}>
+          <section className="screen screen-charo" id="charo" aria-label={t.screenBio}>
             <div className="screen-body charo-body">
               <div className="charo-top">
                 {bioParas.slice(0, 2).map((p, i) => (
@@ -137,9 +138,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             </div>
           </section>
 
+          </div>
+
           {/* 3 · GALLERY (enters from the side): the portrait behind, the title,
               and a strip of photo cards drifting past. */}
-          <section className="screen screen-scene" id="galeria" data-enter="right" aria-label={t.nav.gallery}>
+          <section className="screen screen-scene" id="galeria" aria-label={t.nav.gallery}>
             {sceneImage && (
               <div className="scene-photo" aria-hidden="true">
                 <Pic m={sceneImage} sizes="100vw" />
@@ -180,7 +183,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </section>
 
           {/* 4 · CAREER: black page with three credit lists set on a diagonal. */}
-          <section className="screen screen-career" id="trayectoria" data-enter="up" aria-label={t.screenScene}>
+          <section className="screen screen-career" id="trayectoria" aria-label={t.screenScene}>
             <div className="screen-body career-body">
               {lists.map((l, li) => (
                 <div key={l.key} className={`credit credit-${li + 1}`} data-in style={{ ['--i' as string]: li }}>
@@ -205,7 +208,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </section>
 
           {/* 4 · BOOKING */}
-          <section className="screen screen-booking" id="booking" data-enter="up" aria-label={t.screenBooking}>
+          <section className="screen screen-booking" id="booking" aria-label={t.screenBooking}>
             {videoUrl && (
               <video className="screen-video" src={videoUrl} poster={posterUrl || undefined} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
             )}

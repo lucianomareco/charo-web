@@ -1583,43 +1583,22 @@ html.has-cursor * {
   min-height: 100svh;
 }
 
-html.has-stage .stage {
-  height: calc(100lvh * (1 + var(--stage-units, 4)));
-}
-
-html.has-stage .stage-inner {
+/* Screen 2 slides over the hero, which stays pinned for that hand-over. */
+.stack-pair .screen-hero {
   position: sticky;
   top: 0;
   height: 100svh;
-  overflow: hidden;
 }
-
-html.has-stage .screen {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  will-change: transform;
-}
-
-html.has-stage .screen-hero .hero {
-  min-height: 0;
-}
-
-.screen-hero { z-index: 1; }
-.screen-charo { z-index: 2; }
-.screen-scene { z-index: 3; }
-.screen-career { z-index: 4; }
-.screen-booking { z-index: 5; }
 
 /* Content of a screen plays in once it has arrived. */
-html.has-stage .screen [data-in] {
+html.has-flow .screen [data-in] {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
   transition-delay: calc(0.35s + var(--i, 0) * 0.08s);
 }
 
-html.has-stage .screen.is-active [data-in] {
+html.has-flow .screen.is-active [data-in] {
   opacity: 1;
   transform: none;
 }

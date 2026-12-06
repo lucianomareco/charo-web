@@ -8,7 +8,7 @@ import Lenis from 'lenis'
 
 // Page-wide motion, after productionportugal.com and guidosartoris.com:
 // - smooth scroll (Lenis) on fine pointers,
-// - the home as pinned full screens with scroll-driven hand-overs,
+// - the home screens (screen 2 slides over the pinned hero),
 // - section titles wiped in line by line with the intro's cyan block, lists
 //   sliding in from the right,
 // - a pink curtain (5 bands) when jumping to a section or switching language,
@@ -28,8 +28,6 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 // Where a section sits in the normal flow, ignoring any sticky offset.
 function flowTop(el: HTMLElement) {
-  // Home screens live in a pinned stage: Motion stores their scroll position.
-  if (el.dataset.scrollY) return Number(el.dataset.scrollY)
   const parent = el.parentElement!
   let y = parent.getBoundingClientRect().top + window.scrollY
   for (const sib of Array.from(parent.children) as HTMLElement[]) {
@@ -41,7 +39,7 @@ function flowTop(el: HTMLElement) {
 
 function jumpTo(y: number) {
   if (window.lenis) {
-    // The stage may have just grown: let Lenis re-measure its scroll limit.
+    // The page may have just grown: let Lenis re-measure its scroll limit.
     window.lenis.resize()
     window.lenis.scrollTo(y, { immediate: true, force: true })
   }
@@ -100,95 +98,50 @@ function makeWipe(el: HTMLElement, splits: SplitText[]) {
   return tl
 }
 
-// Home: full screens pinned in a sticky stage. Scrolling plays the
-// hand-overs (after productionportugal.com): each screen enters from below
-// or from the right (data-enter) while the covered one drifts and dims.
-// Each screen's content plays when it arrives.
-const HOLD = 0.45 // rest between hand-overs, in screen heights of scroll
-
+// Home: the hero is sticky (CSS) so screen 2 slides over it while it dims;
+// after that the screens scroll normally. Each screen's content plays once
+// it is mostly in view.
 function setupStage(cleanups: (() => void)[]) {
   const stage = document.querySelector<HTMLElement>('.stage')
   if (!stage) return
   const screens = Array.from(stage.querySelectorAll<HTMLElement>('.screen'))
   if (screens.length < 2 || reducedMotion()) return
   const html = document.documentElement
-  html.classList.add('has-stage')
+  html.classList.add('has-flow')
 
-  const dims = screens.map((screen) => {
-    const dim = document.createElement('div')
-    dim.className = 'stack-dim'
-    dim.setAttribute('aria-hidden', 'true')
-    screen.appendChild(dim)
-    return dim
-  })
+  const dim = document.createElement('div')
+  dim.className = 'stack-dim'
+  dim.setAttribute('aria-hidden', 'true')
+  screens[0].appendChild(dim)
+  const fade = gsap.fromTo(
+    dim,
+    { opacity: 0 },
+    { opacity: 0.6, ease: 'none', scrollTrigger: { trigger: screens[1], start: 'top bottom', end: 'top top', scrub: true } },
+  )
 
   const splits: SplitText[] = []
-  const wipes = screens.map((s) => {
+  const triggers = screens.map((s, i) => {
     const st = s.querySelector<HTMLElement>('.screen-statement')
-    return st ? makeWipe(st, splits) : null
-  })
-  const played = screens.map(() => false)
-  const arrive = (i: number) => {
-    screens.forEach((s, j) => s.classList.toggle('is-active', j <= i))
-    if (!played[i]) {
-      played[i] = true
-      wipes[i]?.play()
+    const wipe = st ? makeWipe(st, splits) : null
+    const arrive = () => {
+      s.classList.add('is-active')
+      wipe?.play()
     }
-  }
-
-  const tl = gsap.timeline({ defaults: { ease: 'none' } })
-  tl.addLabel('s0')
-  screens.forEach((s, i) => {
-    s.style.zIndex = String(i + 1)
-    if (!i) return
-    const side = s.dataset.enter === 'right'
-    gsap.set(s, side ? { xPercent: 100 } : { yPercent: 100 })
-    tl.to({}, { duration: i === 1 ? HOLD * 0.6 : HOLD })
-      .to(s, side ? { xPercent: 0, duration: 1 } : { yPercent: 0, duration: 1 })
-      .to(screens[i - 1], side ? { xPercent: -28, duration: 1 } : { yPercent: -12, duration: 1 }, '<')
-      .to(dims[i - 1], { opacity: 0.6, duration: 1 }, '<')
-      .addLabel(`s${i}`)
+    if (!i) {
+      arrive()
+      return null
+    }
+    return ScrollTrigger.create({ trigger: s, start: 'top 70%', once: true, onEnter: arrive })
   })
-  tl.to({}, { duration: HOLD * 0.4 })
-  const total = tl.duration()
-  stage.style.setProperty('--stage-units', String(total))
-  const labels = screens.map((_, i) => tl.labels[`s${i}`])
-
-  const st = ScrollTrigger.create({
-    trigger: stage,
-    start: 'top top',
-    end: 'bottom bottom',
-    scrub: 0.5,
-    animation: tl,
-    onUpdate: (self) => {
-      // A screen counts as arrived once it is ~70% in.
-      const time = self.progress * total
-      let i = 0
-      labels.forEach((at, j) => {
-        if (time >= at - 0.3) i = j
-      })
-      arrive(i)
-    },
-    onRefresh: (self) => {
-      // Scroll position where each screen rests, for menu links and #hashes.
-      screens.forEach((s, j) => {
-        s.dataset.scrollY = String(Math.round(self.start + (labels[j] / total) * (self.end - self.start)))
-      })
-    },
-  })
-  arrive(0)
 
   cleanups.push(() => {
-    st.kill()
-    tl.kill()
+    triggers.forEach((t) => t?.kill())
+    fade.scrollTrigger?.kill()
+    fade.kill()
     splits.forEach((sp) => sp.revert())
-    dims.forEach((d) => d.remove())
-    gsap.set(screens, { clearProps: 'transform,zIndex' })
-    screens.forEach((s) => {
-      s.classList.remove('is-active')
-      delete s.dataset.scrollY
-    })
-    html.classList.remove('has-stage')
+    dim.remove()
+    screens.forEach((s) => s.classList.remove('is-active'))
+    html.classList.remove('has-flow')
   })
 }
 
