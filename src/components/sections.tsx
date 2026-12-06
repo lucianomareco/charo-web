@@ -242,24 +242,6 @@ export function CareerSection({ home, t }: P) {
   )
 }
 
-export function GallerySection({ home }: P) {
-  const { gallery } = home
-  const images = (gallery?.images || []).map(media).filter(Boolean)
-  if (!images.length) return null
-  return (
-    <section id="gallery" className="section gallery">
-      <h2 className="section-title">{gallery?.heading}</h2>
-      <div className="gallery-grid">
-        {images.map((img, i) => (
-          <figure key={img!.id} data-reveal style={{ transitionDelay: `${(i % 3) * 0.08}s` }}>
-            <Pic m={img} sizes="(min-width: 900px) 33vw, 50vw" eager={i < 6} />
-          </figure>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 export function PressSection({ home, t }: P) {
   const { press } = home
   if (!press?.items?.length) return null

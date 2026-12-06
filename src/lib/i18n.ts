@@ -9,6 +9,7 @@ export const ui = {
   es: {
     nav: { bio: 'Bio', career: 'Trayectoria', zodiac: 'Zodiac', gallery: 'Galería', booking: 'Booking' },
     back: 'Volver al inicio',
+    backShort: 'Volver',
     next: 'Siguiente',
     fullBio: 'Bio completa',
     listen: 'Escuchá',
@@ -41,6 +42,7 @@ export const ui = {
   en: {
     nav: { bio: 'Bio', career: 'Career', zodiac: 'Zodiac', gallery: 'Gallery', booking: 'Booking' },
     back: 'Back home',
+    backShort: 'Back',
     next: 'Next',
     fullBio: 'Full bio',
     listen: 'Listen',

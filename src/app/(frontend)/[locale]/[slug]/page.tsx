@@ -2,14 +2,15 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Motion } from '@/components/Motion'
+import { PhotoStack } from '@/components/PhotoStack'
 import { Reveal } from '@/components/Reveal'
 import {
   BioSection,
   CareerSection,
-  GallerySection,
   MarqueeSection,
   MusicSection,
   navLinks,
+  Pic,
   PressSection,
   ProductionSection,
   ResidenciesSection,
@@ -47,6 +48,28 @@ export default async function DetailPage({ params }: Params) {
   const next: PageKey = pageKeys[(pageKeys.indexOf(key) + 1) % pageKeys.length]
   const socials = socialsOf(site)
 
+  // The gallery is only the photos, full width, stacking as you scroll.
+  if (key === 'gallery') {
+    const images = (home.gallery?.images || []).map(media).filter((m): m is NonNullable<typeof m> => !!m)
+    return (
+      <>
+        <Motion />
+        <a className="photo-back" href={`/${locale}#galeria`}>
+          <span aria-hidden>←</span> {t.backShort}
+        </a>
+        <main className="photos" aria-label={t.nav.gallery}>
+          <PhotoStack>
+            {images.map((img, i) => (
+              <figure key={img.id} className="photo">
+                <Pic m={img} sizes="100vw" eager={i < 2} />
+              </figure>
+            ))}
+          </PhotoStack>
+        </main>
+      </>
+    )
+  }
+
   return (
     <>
       <Header
@@ -80,7 +103,6 @@ export default async function DetailPage({ params }: Params) {
           </>
         )}
         {key === 'zodiac' && <ProductionSection {...p} />}
-        {key === 'gallery' && <GallerySection {...p} />}
 
         <nav className="detail-next" aria-label={t.next}>
           <a className="detail-next-link" href={pageHref(locale, next)}>
