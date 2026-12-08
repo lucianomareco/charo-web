@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react'
 import { UNMUTE_EVENT } from '@/lib/intro'
 import type { UI } from '@/lib/i18n'
-import { SocialIcon } from './SocialIcon'
 
 type Props = {
   t: UI
@@ -12,8 +11,6 @@ type Props = {
   layeredUrl?: string | null
   posterUrl?: string | null
   logoUrl: string
-  /** [platform, url] pairs, shown under the logo on mobile. */
-  socials?: [string, string][]
   /** Shortcuts under the logo on mobile. */
   links?: { href: string; label: string }[]
 }
@@ -151,7 +148,7 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
   }
 }
 
-export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, socials = [], links = [] }: Props) {
+export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [] }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
   const fgRef = useRef<HTMLCanvasElement>(null)
@@ -227,19 +224,8 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, socials = []
         <h1 className="hero-title">
           <img src={logoUrl} alt="CHARO" />
         </h1>
-        {/* Mobile only: socials and section shortcuts under the logo. */}
+        {/* Mobile only: section shortcuts under the logo. */}
         <div className="hero-mobile">
-          {socials.length > 0 && (
-            <ul className="hero-socials">
-              {socials.map(([k, url]) => (
-                <li key={k}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={k}>
-                    <SocialIcon name={k} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
           <nav className="hero-links" aria-label={t.menu}>
             {links.map(({ href, label }) => (
               <a key={href} href={href}>

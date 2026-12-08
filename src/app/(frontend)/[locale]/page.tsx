@@ -4,6 +4,7 @@ import { Hero } from '@/components/Hero'
 import { Motion } from '@/components/Motion'
 import { Reel } from '@/components/Reel'
 import { Reveal } from '@/components/Reveal'
+import { SocialIcon } from '@/components/SocialIcon'
 import { Splash } from '@/components/Splash'
 import { navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
 import { getContent, media, paragraphs } from '@/lib/content'
@@ -88,7 +89,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               layeredUrl={media(hero?.layeredVideo)?.url}
               posterUrl={posterUrl}
               logoUrl={logoUrl}
-              socials={socials}
               links={links.slice(0, 4)}
             />
           </div>
@@ -112,8 +112,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                   <ul className="charo-band" data-in style={{ ['--i' as string]: 3 }}>
                     {socials.map(([k, url]) => (
                       <li key={k}>
-                        <a href={url} target="_blank" rel="noopener noreferrer">
-                          [{socialIcons[k]}]
+                        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={socialIcons[k]}>
+                          <SocialIcon name={k} />
                         </a>
                       </li>
                     ))}
