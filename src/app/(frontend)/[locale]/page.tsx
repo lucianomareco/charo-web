@@ -122,11 +122,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               </div>
               <div className="charo-bottom">
                 <h2 className="screen-statement">
-                  {bio?.image && (
-                    <span className="screen-chip" aria-hidden="true">
-                      <Pic m={bio.image} sizes="120px" />
-                    </span>
-                  )}
                   <Stars text={screens?.charo || t.charoStatement} />
                 </h2>
                 <div className="charo-foot" data-in>
