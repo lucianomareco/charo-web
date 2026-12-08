@@ -16,7 +16,8 @@ import Lenis from 'lenis'
 
 const CURTAIN_KEY = 'charo-curtain'
 const CURTAIN_MS = 840 // 0.6s per band + 4 × 0.06s stagger
-const WIPE = '#3ffbbf'
+// The wipe block takes the palette accent (see lib/palette.ts).
+const WIPE = 'var(--c-accent)'
 
 declare global {
   interface Window {

@@ -395,7 +395,7 @@ export interface Home {
   intro?: {
     enabled?: boolean | null;
     /**
-     * Wrap italic words in asterisks, e.g. Music for the moment the sun *goes down*.
+     * Wrap highlighted words in asterisks (lighter weight), e.g. Music for the moment the sun *goes down*.
      */
     statement?: string | null;
   };
@@ -529,6 +529,32 @@ export interface Site {
     youtube?: string | null;
     soundcloud?: string | null;
     spotify?: string | null;
+  };
+  /**
+   * The five colors the whole site is built from. Pick a palette or make your own.
+   */
+  palette: {
+    preset: 'nocheRosa' | 'atardecer' | 'ritual' | 'custom';
+    /**
+     * Hex, e.g. #ff0063. Empty uses Pink night.
+     */
+    night?: string | null;
+    /**
+     * Hex, e.g. #ff0063. Empty uses Pink night.
+     */
+    paper?: string | null;
+    /**
+     * Hex, e.g. #ff0063. Empty uses Pink night.
+     */
+    primary?: string | null;
+    /**
+     * Hex, e.g. #ff0063. Empty uses Pink night.
+     */
+    deep?: string | null;
+    /**
+     * Hex, e.g. #ff0063. Empty uses Pink night.
+     */
+    accent?: string | null;
   };
   seo?: {
     title?: string | null;
@@ -701,6 +727,16 @@ export interface SiteSelect<T extends boolean = true> {
         youtube?: T;
         soundcloud?: T;
         spotify?: T;
+      };
+  palette?:
+    | T
+    | {
+        preset?: T;
+        night?: T;
+        paper?: T;
+        primary?: T;
+        deep?: T;
+        accent?: T;
       };
   seo?:
     | T

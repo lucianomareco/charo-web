@@ -41,9 +41,12 @@ const T = {
   complete: 5.2,
 }
 
-const BASE = '#ff0063'
-// Must match .splash-statement color, so the canvas hand-over is seamless.
-const INK = '#3ffbbf'
+// Palette colors, read from the CSS variables set on <html> (see lib/palette.ts).
+const cssColor = (name: string, fallback: string) =>
+  (typeof window !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || fallback
+// BASE matches the splash background; INK must match .splash-statement, so the canvas hand-over is seamless.
+const baseColor = () => cssColor('--c-primary', '#ff0063')
+const inkColor = () => cssColor('--c-accent', '#3ffbbf')
 
 // "Música para *el atardecer*" -> text with <em> around the starred words.
 function renderStatement(text: string) {
@@ -148,7 +151,7 @@ function createStencil(canvas: HTMLCanvasElement, bgEl: HTMLElement, heading: HT
 
   // By the cut the blobs have faded, so the background is the flat base.
   const fill = () => {
-    ctx.fillStyle = BASE
+    ctx.fillStyle = baseColor()
     ctx.fillRect(0, 0, s.w, s.h)
   }
 
@@ -176,7 +179,7 @@ function createStencil(canvas: HTMLCanvasElement, bgEl: HTMLElement, heading: HT
     ctx.scale(s.scale, s.scale)
     ctx.translate(-s.ox, -s.oy)
     ctx.textBaseline = 'alphabetic'
-    ctx.fillStyle = INK
+    ctx.fillStyle = inkColor()
     if (s.cut < 1) text(s.ink * (1 - s.cut))
     if (s.cut > 0) {
       ctx.globalCompositeOperation = 'destination-out'

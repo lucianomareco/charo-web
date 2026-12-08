@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { revalidateSite } from './revalidate'
+import { isHex } from '../lib/palette'
 
 const L = (es: string, en: string) => ({ es, en })
 
@@ -32,6 +33,51 @@ export const Site: GlobalConfig = {
         { name: 'youtube', type: 'text', label: 'YouTube' },
         { name: 'soundcloud', type: 'text', label: 'SoundCloud' },
         { name: 'spotify', type: 'text', label: 'Spotify' },
+      ],
+    },
+    {
+      name: 'palette',
+      label: L('Paleta de colores', 'Color palette'),
+      type: 'group',
+      admin: {
+        description: L(
+          'Los cinco colores con los que se arma todo el sitio. Elegí una paleta o armá la tuya.',
+          'The five colors the whole site is built from. Pick a palette or make your own.',
+        ),
+      },
+      fields: [
+        {
+          name: 'preset',
+          label: L('Paleta', 'Palette'),
+          type: 'select',
+          defaultValue: 'nocheRosa',
+          required: true,
+          options: [
+            { value: 'nocheRosa', label: L('Noche rosa', 'Pink night') },
+            { value: 'atardecer', label: L('Atardecer en Los Cabos', 'Los Cabos sunset') },
+            { value: 'ritual', label: L('Ritual (Zodiac)', 'Ritual (Zodiac)') },
+            { value: 'custom', label: L('Personalizada', 'Custom') },
+          ],
+        },
+        ...(
+          [
+            ['night', L('Noche (fondo oscuro)', 'Night (dark background)')],
+            ['paper', L('Papel (fondo claro)', 'Paper (light background)')],
+            ['primary', L('Principal (color de marca)', 'Primary (brand color)')],
+            ['deep', L('Profundo (principal oscuro)', 'Deep (dark primary)')],
+            ['accent', L('Acento (detalles y hover)', 'Accent (details and hover)')],
+          ] as const
+        ).map(([name, label]) => ({
+          name,
+          label,
+          type: 'text' as const,
+          validate: (v: unknown) => isHex(v) || 'Usá un color hex, por ejemplo #ff0063',
+          admin: {
+            placeholder: '#ff0063',
+            condition: (_: unknown, sibling: { preset?: string }) => sibling?.preset === 'custom',
+            description: L('Formato hex, por ejemplo #ff0063. Vacío usa Noche rosa.', 'Hex, e.g. #ff0063. Empty uses Pink night.'),
+          },
+        })),
       ],
     },
     {

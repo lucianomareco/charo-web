@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import React from 'react'
 import { getContent, media } from '@/lib/content'
 import { isLocale, locales } from '@/lib/i18n'
+import { paletteVars, resolvePalette } from '@/lib/palette'
 import '../styles.css'
 
 // Nohemi by Rajesh Rajput: freeware for personal and commercial use (see fonts/nohemi/Nohemi-EULA.pdf).
@@ -48,9 +49,12 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
+  const { site } = await getContent(locale)
+  const palette = paletteVars(resolvePalette(site.palette))
   return (
     // The inline intro script adds classes to <html> before hydration.
-    <html lang={locale} className={nohemi.variable} suppressHydrationWarning>
+    // The palette chosen in the admin arrives as CSS variables on <html>.
+    <html lang={locale} className={nohemi.variable} style={palette as React.CSSProperties} suppressHydrationWarning>
       <body>
         {/* Arriving through the pink curtain (language switch / detail pages): keep it up until Motion reveals. */}
         <script
