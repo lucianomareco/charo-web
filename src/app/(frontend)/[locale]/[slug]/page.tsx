@@ -4,14 +4,11 @@ import { Header } from '@/components/Header'
 import { Motion } from '@/components/Motion'
 import { PhotoStack } from '@/components/PhotoStack'
 import { Reveal } from '@/components/Reveal'
+import { BioPage } from '@/components/BioPage'
 import {
-  BioSection,
   CareerSection,
-  MarqueeSection,
-  MusicSection,
   navLinks,
   Pic,
-  PressSection,
   ProductionSection,
   ResidenciesSection,
   socialIcons,
@@ -84,18 +81,13 @@ export default async function DetailPage({ params }: Params) {
       <Reveal />
 
       <main className={`detail detail-${key}`}>
-        <a className="detail-back" href={`/${locale}`}>
-          <span aria-hidden>←</span> {t.back}
-        </a>
-
-        {key === 'bio' && (
-          <>
-            <BioSection {...p} />
-            <MarqueeSection {...p} />
-            <MusicSection {...p} />
-            <PressSection {...p} />
-          </>
+        {key !== 'bio' && (
+          <a className="detail-back" href={`/${locale}`}>
+            <span aria-hidden>←</span> {t.back}
+          </a>
         )}
+
+        {key === 'bio' && <BioPage {...p} locale={locale} />}
         {key === 'career' && (
           <>
             <ResidenciesSection {...p} />
