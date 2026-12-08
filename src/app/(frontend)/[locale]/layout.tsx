@@ -11,6 +11,10 @@ import '../styles.css'
 const nohemi = localFont({
   variable: '--font-sans',
   display: 'swap',
+  // Next's computed metric fallback comes out at ~24% size for Nohemi (4000 upm),
+  // which shows tiny text while loading; a plain system fallback is safer.
+  adjustFontFallback: false,
+  fallback: ['system-ui', 'sans-serif'],
   src: [
     { path: '../../fonts/nohemi/Nohemi-Light.woff2', weight: '300', style: 'normal' },
     { path: '../../fonts/nohemi/Nohemi-Regular.woff2', weight: '400', style: 'normal' },
