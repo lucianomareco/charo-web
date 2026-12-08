@@ -246,7 +246,7 @@ export function Splash({ statement, left, right, tapLabel, skipLabel }: Props) {
     const fontsReady = Promise.race([
       Promise.all([
         document.fonts.load(`400 100px ${displayFamily}`),
-        document.fonts.load(`italic 400 100px ${displayFamily}`),
+        document.fonts.load(`300 100px ${displayFamily}`),
       ]),
       new Promise((r) => setTimeout(r, 1200)),
     ])

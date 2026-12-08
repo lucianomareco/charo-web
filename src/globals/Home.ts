@@ -89,8 +89,8 @@ export const Home: GlobalConfig = {
           name: 'screens',
           label: L('Pantallas de la home', 'Home screens'),
           description: L(
-            'Frases grandes de cada pantalla. Poné entre asteriscos las palabras en cursiva. Si las dejás vacías se usa el texto por defecto.',
-            'Big statement on each screen. Wrap italic words in asterisks. Leave empty to use the default text.',
+            'Frases grandes de cada pantalla. Poné entre asteriscos las palabras a destacar (salen en un peso más fino). Si las dejás vacías se usa el texto por defecto.',
+            'Big statement on each screen. Wrap highlighted words in asterisks (they are set in a lighter weight). Leave empty to use the default text.',
           ),
           fields: [
             { name: 'charo', label: L('Pantalla 2 · Bio', 'Screen 2 · Bio'), type: 'textarea', localized: true },
@@ -121,8 +121,8 @@ export const Home: GlobalConfig = {
               localized: true,
               admin: {
                 description: L(
-                  'Poné entre asteriscos las palabras en cursiva, por ejemplo: Música para el momento en que el sol *se va*.',
-                  'Wrap italic words in asterisks, e.g. Music for the moment the sun *goes down*.',
+                  'Poné entre asteriscos las palabras a destacar (salen en un peso más fino), por ejemplo: Música para el momento en que el sol *se va*.',
+                  'Wrap highlighted words in asterisks (lighter weight), e.g. Music for the moment the sun *goes down*.',
                 ),
               },
             },

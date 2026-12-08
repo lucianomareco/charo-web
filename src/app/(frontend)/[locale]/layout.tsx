@@ -1,14 +1,23 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Bodoni_Moda, IBM_Plex_Mono, Montserrat } from 'next/font/google'
+import localFont from 'next/font/local'
 import React from 'react'
 import { getContent, media } from '@/lib/content'
 import { isLocale, locales } from '@/lib/i18n'
 import '../styles.css'
 
-const display = Bodoni_Moda({ subsets: ['latin'], variable: '--font-display', style: ['normal', 'italic'] })
-const sans = Montserrat({ subsets: ['latin'], variable: '--font-sans', weight: ['300', '400', '500', '600'] })
-const mono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--font-mono', weight: ['400'] })
+// Nohemi by Rajesh Rajput: freeware for personal and commercial use (see fonts/nohemi/Nohemi-EULA.pdf).
+// The files are the designer's own web fonts, used unmodified.
+const nohemi = localFont({
+  variable: '--font-sans',
+  display: 'swap',
+  src: [
+    { path: '../../fonts/nohemi/Nohemi-Light.woff2', weight: '300', style: 'normal' },
+    { path: '../../fonts/nohemi/Nohemi-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/nohemi/Nohemi-Medium.woff2', weight: '500', style: 'normal' },
+    { path: '../../fonts/nohemi/Nohemi-SemiBold.woff2', weight: '600', style: 'normal' },
+  ],
+})
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
@@ -37,7 +46,7 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound()
   return (
     // The inline intro script adds classes to <html> before hydration.
-    <html lang={locale} className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={nohemi.variable} suppressHydrationWarning>
       <body>
         {/* Arriving through the pink curtain (language switch / detail pages): keep it up until Motion reveals. */}
         <script

@@ -10,6 +10,15 @@
   --line: rgba(239, 232, 246, 0.14);
   --pad: clamp(20px, 5vw, 72px);
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  /* The whole site is set in Nohemi; display and mono point at it too. */
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+}
+
+/* Nohemi has no italics: emphasis is a lighter weight, never a slanted fake. */
+em,
+i {
+  font-style: normal;
 }
 
 *,
@@ -678,7 +687,7 @@ html.intro-active:not(.intro-reveal) .hero-mobile {
 .marquee-title {
   margin: 0 var(--pad) 1.4rem;
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-size: clamp(1.4rem, 2.4vw, 2.2rem);
 }
 
@@ -1000,7 +1009,7 @@ html.intro-active:not(.intro-reveal) .hero-mobile {
 .edition h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-style: italic;
+  font-style: normal;
   font-size: 2.4rem;
   margin: 0;
   line-height: 1;
@@ -1338,7 +1347,8 @@ html:not(.intro-active) .splash {
 }
 
 .splash-statement em {
-  font-style: italic;
+  font-style: normal;
+  font-weight: 300;
   text-transform: none;
 }
 
@@ -1612,7 +1622,8 @@ html.has-flow .screen.is-active [data-in] {
 }
 
 .screen-statement em {
-  font-style: italic;
+  font-style: normal;
+  font-weight: 300;
 }
 
 /* Small photo set inside the statement, like productionportugal.com. */
@@ -1701,7 +1712,7 @@ html.has-flow .screen.is-active [data-in] {
 
 .screen-charo .screen-statement em {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 300;
   letter-spacing: -0.02em;
   color: #fff;
 }
@@ -1814,7 +1825,7 @@ html.has-flow .screen.is-active [data-in] {
 .screen-scene .screen-statement {
   max-width: none;
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(4rem, min(11vw, 17vh), 11rem);
   line-height: 0.9;
@@ -1922,7 +1933,7 @@ html.has-flow .screen.is-active [data-in] {
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(1.6rem, 2.6vw, 2.6rem);
   line-height: 1;
@@ -2112,7 +2123,7 @@ html.has-flow .screen.is-active [data-in] {
 }
 
 .detail-next-link:hover .detail-next-title {
-  font-style: italic;
+  font-style: normal;
 }
 
 .detail-booking {
