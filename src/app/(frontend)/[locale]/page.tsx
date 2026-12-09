@@ -8,7 +8,7 @@ import { Reveal } from '@/components/Reveal'
 import { SocialIcon } from '@/components/SocialIcon'
 import { Splash } from '@/components/Splash'
 import { footerLinks, navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
-import { getContent, media, paragraphs, youtubeId } from '@/lib/content'
+import { getContent, media, youtubeId } from '@/lib/content'
 import { isLocale, ui } from '@/lib/i18n'
 import { INTRO_SEEN_KEY } from '@/lib/intro'
 import { pageHref } from '@/lib/pages'
@@ -35,7 +35,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const introLeft = [...named(residencies?.venues), ...named(career?.shows)]
   const introRight = [...named(career?.hotels), ...artists.map((a) => (a.country ? `${a.name} — ${a.country}` : a.name))]
   const links = navLinks(locale, t, true)
-  const bioParas = paragraphs(bio?.body)
   type Credit = { name: string; place?: string | null }
   const lists = [
     { key: 'residencies', label: t.counts.residencies, items: (residencies?.venues || []) as Credit[], max: 4 },
@@ -104,11 +103,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <section className="screen screen-charo" id="charo" aria-label={t.screenBio}>
             <div className="screen-body charo-body">
               <div className="charo-top">
-                {bioParas.slice(0, 2).map((p, i) => (
-                  <p key={i} className={`charo-lead${i ? ' charo-lead-2' : ''}`} data-in style={{ ['--i' as string]: i }}>
-                    {p}
-                  </p>
-                ))}
+                {/* A teaser: the full story lives on the bio page. */}
+                <p className="charo-lead" data-in style={{ ['--i' as string]: 0 }}>
+                  {t.bioLead}
+                </p>
                 {!!bio?.stats?.length && (
                   <p className="charo-stats" data-in style={{ ['--i' as string]: 2 }}>
                     {bio.stats.map((s) => `${s.value} ${s.label}`).join(' · ')}
@@ -131,7 +129,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                   <Stars text={screens?.charo || t.charoStatement} />
                 </h2>
                 <div className="charo-foot" data-in>
-                  {bioParas[2] && <p className="charo-note">{bioParas[2]}</p>}
                   <a className="charo-cta" href={pageHref(locale, 'bio')}>
                     [ {t.fullBio} ]
                   </a>

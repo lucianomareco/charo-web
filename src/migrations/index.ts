@@ -5,6 +5,7 @@ import * as migration_20261205_214132_home_screens from './20261205_214132_home_
 import * as migration_20261206_000546_scene_image from './20261206_000546_scene_image';
 import * as migration_20261208_221741_site_palette from './20261208_221741_site_palette';
 import * as migration_20261209_000949_home_listen_zodiac from './20261209_000949_home_listen_zodiac';
+import * as migration_20261209_003500_copy_refresh from './20261209_003500_copy_refresh';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261209_000949_home_listen_zodiac.up,
     down: migration_20261209_000949_home_listen_zodiac.down,
     name: '20261209_000949_home_listen_zodiac'
+  },
+  {
+    up: migration_20261209_003500_copy_refresh.up,
+    down: migration_20261209_003500_copy_refresh.down,
+    name: '20261209_003500_copy_refresh',
   },
 ];

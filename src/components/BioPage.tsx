@@ -42,13 +42,14 @@ function LoopVideo({ className, eager }: { className: string; eager?: boolean })
 }
 
 export function BioPage({ home, site, t, locale }: P) {
-  const { bio, lineup, music, press, screens, contact } = home
+  const { hero, bio, lineup, music, press, screens } = home
   const paras = paragraphs(bio?.body)
   const stats = bio?.stats || []
   const artists = lineup?.artists || []
   const ytId = youtubeId(music?.youtubeUrl)
   const socials = socialsOf(site)
-  const statement = screens?.charo || t.charoStatement
+  // The home already says who she is and how she sounds; this page has its own title.
+  const statement = t.bioTitle
   const closing = screens?.booking || t.bookingStatement
 
   return (
@@ -59,13 +60,9 @@ export function BioPage({ home, site, t, locale }: P) {
           <LoopVideo className="bio2-hero-blur" />
           <LoopVideo className="bio2-hero-video" eager />
         </div>
-        {!!stats.length && (
+        {hero?.location && (
           <ul className="bio2-facts">
-            {stats.map((s) => (
-              <li key={s.id}>
-                {s.value} {s.label}
-              </li>
-            ))}
+            <li>{hero.location}</li>
           </ul>
         )}
         <div className="bio2-hero-bar">
@@ -221,7 +218,6 @@ export function BioPage({ home, site, t, locale }: P) {
           <h2 className="bio2-close-title">
             <Stars text={closing} />
           </h2>
-          {contact?.body && <p className="bio2-close-text">{contact.body}</p>}
           <div className="bio2-close-actions">
             <a className="bio2-close-cta" href={`/${locale}#booking`}>
               [ {t.bookNow} ↗ ]
