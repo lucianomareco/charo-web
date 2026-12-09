@@ -59,7 +59,7 @@ function finishIntro() {
   document.documentElement.classList.remove('intro-active')
   document.documentElement.classList.add('intro-done')
   try {
-    sessionStorage.setItem(INTRO_SEEN_KEY, '1')
+    localStorage.setItem(INTRO_SEEN_KEY, '1')
   } catch {}
 }
 

@@ -388,8 +388,14 @@ export interface Home {
   };
   screens?: {
     charo?: string | null;
-    scene?: string | null;
+    listen?: string | null;
+    zodiac?: string | null;
+    /**
+     * If empty, the first edition photo is used.
+     */
+    zodiacImage?: (number | null) | Media;
     booking?: string | null;
+    scene?: string | null;
     sceneImage?: (number | null) | Media;
   };
   intro?: {
@@ -582,8 +588,11 @@ export interface HomeSelect<T extends boolean = true> {
     | T
     | {
         charo?: T;
-        scene?: T;
+        listen?: T;
+        zodiac?: T;
+        zodiacImage?: T;
         booking?: T;
+        scene?: T;
         sceneImage?: T;
       };
   intro?:

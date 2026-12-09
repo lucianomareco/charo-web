@@ -2719,3 +2719,122 @@ html.has-flow .screen.is-active [data-in] {
     align-items: baseline;
   }
 }
+
+/* ---------- home: listen, trusted by, zodiac ---------- */
+.screen-tag {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.screen-listen {
+  background:
+    radial-gradient(60% 45% at 80% 20%, rgb(var(--c-primary-rgb) / 0.35), transparent 70%),
+    radial-gradient(50% 40% at 10% 90%, rgb(var(--c-deep-rgb) / 0.55), transparent 70%),
+    var(--c-night);
+  color: var(--c-paper);
+}
+.listen-body {
+  justify-content: space-between;
+}
+.screen-listen .screen-statement {
+  max-width: 14ch;
+}
+.screen-listen .screen-statement em {
+  color: var(--c-primary);
+}
+.listen-player {
+  width: 100%;
+  max-width: 980px;
+}
+.listen-player .yt-play {
+  background: var(--c-primary);
+  box-shadow: 0 0 0 12px rgb(var(--c-primary-rgb) / 0.25);
+}
+.listen-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: clamp(0.8rem, 1vw, 1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.listen-links a {
+  transition: color 0.3s;
+}
+.listen-links a:hover {
+  color: var(--c-accent);
+}
+
+.career-tag {
+  position: absolute;
+  top: clamp(96px, 14vh, 140px);
+  left: var(--pad);
+  z-index: 3;
+  color: var(--c-primary);
+}
+
+.zodiac-card {
+  position: relative;
+}
+.zodiac-card-cap {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  background: linear-gradient(transparent, rgb(var(--c-night-rgb) / 0.85));
+  color: var(--c-paper);
+  font-size: 12px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.zodiac-card-cap strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.screen-zodiac .screen-statement em {
+  color: var(--c-primary);
+}
+
+@media (min-width: 900px) {
+  .listen-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: clamp(24px, 4vw, 64px);
+    align-items: end;
+  }
+  .listen-body .screen-tag {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+  .listen-body .screen-statement {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    align-self: end;
+  }
+  .listen-player {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+  }
+  .listen-links {
+    grid-column: 2;
+    grid-row: 3;
+    padding-top: 14px;
+  }
+}
+.screen-career .career-body {
+  padding-top: calc(clamp(96px, 14vh, 140px) + 34px);
+}
+.screen-scene.screen-zodiac .screen-statement {
+  max-width: 15ch;
+  font-size: clamp(2.6rem, min(7.4vw, 11vh), 7.6rem);
+  line-height: 0.92;
+}

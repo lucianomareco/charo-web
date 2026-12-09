@@ -3,25 +3,28 @@ import { Header } from '@/components/Header'
 import { Hero } from '@/components/Hero'
 import { Motion } from '@/components/Motion'
 import { Reel } from '@/components/Reel'
+import { YouTube } from '@/components/YouTube'
 import { Reveal } from '@/components/Reveal'
 import { SocialIcon } from '@/components/SocialIcon'
 import { Splash } from '@/components/Splash'
-import { navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
-import { getContent, media, paragraphs } from '@/lib/content'
+import { footerLinks, navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
+import { getContent, media, paragraphs, youtubeId } from '@/lib/content'
 import { isLocale, ui } from '@/lib/i18n'
 import { INTRO_SEEN_KEY } from '@/lib/intro'
 import { pageHref } from '@/lib/pages'
 
 export const revalidate = 3600
 
-// The home is five full screens: hero, bio, gallery, career and booking.
+// The home is six full screens, ordered for whoever books her (hotels, private
+// events, brands): hero, bio, listen, trusted by, The Zodiac Ritual, booking.
 // Screen 2 rises over the pinned hero; the rest scroll normally.
+// The gallery has its own page, linked from the footer.
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = ui[locale]
   const { home, site } = await getContent(locale)
-  const { hero, bio, residencies, career, lineup, gallery, contact, screens } = home
+  const { hero, bio, residencies, career, lineup, contact, screens, music, production } = home
 
   const socials = socialsOf(site)
   const logoUrl = media(site.logo)?.url || '/charo-logo.png'
@@ -44,10 +47,13 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       max: 4,
     },
   ].filter((l) => l.items.length)
-  const galleryImages = (gallery?.images || []).map(media).filter((m): m is NonNullable<typeof m> => !!m)
-  const galleryHref = pageHref(locale, 'gallery')
   const careerHref = pageHref(locale, 'career')
-  const sceneImage = screens?.sceneImage || bio?.image
+  const zodiacHref = pageHref(locale, 'zodiac')
+  const editions = (production?.editions || []).filter((e) => media(e.image))
+  const zodiacImage = screens?.zodiacImage || editions[0]?.image
+  const ytId = youtubeId(music?.youtubeUrl)
+  const listenLinks = socials.filter(([k]) => k !== 'instagram')
+  const footer = footerLinks(locale, t)
   const videoUrl = media(hero?.video)?.url
   const posterUrl = media(hero?.poster)?.sizes?.large?.url || media(hero?.poster)?.url
 
@@ -57,7 +63,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <>
           <script
             dangerouslySetInnerHTML={{
-              __html: `try{var d=document.documentElement;d.classList.add(sessionStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?'intro-skip':'intro-active')}catch(e){}`,
+              __html: `try{var d=document.documentElement;d.classList.add(localStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?'intro-skip':'intro-active')}catch(e){}`,
             }}
           />
           <noscript>
@@ -136,51 +142,39 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           </div>
 
-          {/* 3 · GALLERY (enters from the side): the portrait behind, the title,
-              and a strip of photo cards drifting past. */}
-          <section className="screen screen-scene" id="galeria" aria-label={t.nav.gallery}>
-            {sceneImage && (
-              <div className="scene-photo" aria-hidden="true">
-                <Pic m={sceneImage} sizes="100vw" />
-              </div>
-            )}
-            <div className="screen-shade scene-shade" aria-hidden="true" />
-            <div className="screen-body scene-body">
-              <h2 className="screen-statement">
-                <a href={galleryHref}>
-                  <Stars text={screens?.scene || gallery?.heading || t.nav.gallery} />
-                </a>
-              </h2>
-              <div className="scene-bottom">
-                <a className="scene-cta" href={galleryHref} data-in>
-                  [ {t.seeGallery} ]
-                </a>
-                {galleryImages.length > 0 && (
-                  <div className="reel-wrap" data-in>
-                    <Reel>
-                      {[0, 1].map((k) =>
-                        galleryImages.map((img, i) => (
-                          <a
-                            key={`${k}-${img.id}`}
-                            className="reel-card"
-                            href={galleryHref}
-                            draggable={false}
-                            aria-hidden={k === 1 || undefined}
-                            tabIndex={k === 1 ? -1 : undefined}
-                          >
-                            <Pic m={img} sizes="(min-width: 900px) 18vw, 50vw" eager={k === 0 && i < 4} />
-                          </a>
-                        )),
-                      )}
-                    </Reel>
+          {/* 3 · LISTEN: the first thing a booker wants is to hear her. */}
+          {(ytId || listenLinks.length > 0) && (
+            <section className="screen screen-listen" id="escucha" aria-label={music?.heading || t.listen}>
+              <div className="screen-body listen-body">
+                <p className="screen-tag" data-in>
+                  ( {music?.heading || t.listen} )
+                </p>
+                <h2 className="screen-statement">
+                  <Stars text={screens?.listen || t.listenStatement} />
+                </h2>
+                {ytId && (
+                  <div className="listen-player" data-in>
+                    <YouTube id={ytId} title={`CHARO · ${music?.heading || t.listen}`} />
+                  </div>
+                )}
+                {listenLinks.length > 0 && (
+                  <div className="listen-links" data-in>
+                    {listenLinks.map(([k, url]) => (
+                      <a key={k} href={url} target="_blank" rel="noopener noreferrer">
+                        [ {socialIcons[k]} ↗ ]
+                      </a>
+                    ))}
                   </div>
                 )}
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
-          {/* 4 · CAREER: black page with three credit lists set on a diagonal. */}
-          <section className="screen screen-career" id="trayectoria" aria-label={t.screenScene}>
+          {/* 4 · TRUSTED BY: residencies, hotels and brands — the social proof. */}
+          <section className="screen screen-career" id="trayectoria" aria-label={t.trusted}>
+            <p className="screen-tag career-tag" data-in>
+              ( {t.trusted} )
+            </p>
             <div className="screen-body career-body">
               {lists.map((l, li) => (
                 <div key={l.key} className={`credit credit-${li + 1}`} data-in style={{ ['--i' as string]: li }}>
@@ -204,7 +198,55 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             </div>
           </section>
 
-          {/* 4 · BOOKING */}
+          {/* 5 · THE ZODIAC RITUAL: her own event series, what sets her apart. */}
+          {(editions.length > 0 || production?.heading) && (
+            <section className="screen screen-scene screen-zodiac" id="zodiac" aria-label={t.cards.zodiac}>
+              {zodiacImage && (
+                <div className="scene-photo" aria-hidden="true">
+                  <Pic m={zodiacImage} sizes="100vw" />
+                </div>
+              )}
+              <div className="screen-shade scene-shade" aria-hidden="true" />
+              <div className="screen-body scene-body">
+                <h2 className="screen-statement">
+                  <a href={zodiacHref}>
+                    <Stars text={screens?.zodiac || t.zodiacStatement} />
+                  </a>
+                </h2>
+                <div className="scene-bottom">
+                  <a className="scene-cta" href={zodiacHref} data-in>
+                    [ {t.zodiacCta} ]
+                  </a>
+                  {editions.length > 0 && (
+                    <div className="reel-wrap" data-in>
+                      <Reel>
+                        {[0, 1].map((k) =>
+                          editions.map((e) => (
+                            <a
+                              key={`${k}-${e.id}`}
+                              className="reel-card zodiac-card"
+                              href={zodiacHref}
+                              draggable={false}
+                              aria-hidden={k === 1 || undefined}
+                              tabIndex={k === 1 ? -1 : undefined}
+                            >
+                              <Pic m={e.image} sizes="(min-width: 900px) 18vw, 50vw" />
+                              <span className="zodiac-card-cap">
+                                <strong>{e.sign}</strong>
+                                {e.venue && <span>{e.venue}</span>}
+                              </span>
+                            </a>
+                          )),
+                        )}
+                      </Reel>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 6 · BOOKING */}
           <section className="screen screen-booking" id="booking" aria-label={t.screenBooking}>
             {videoUrl && (
               <video className="screen-video" src={videoUrl} poster={posterUrl || undefined} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
@@ -233,7 +275,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                   ))}
                 </ul>
                 <nav className="screen-nav" aria-label="Footer">
-                  {links.slice(0, 4).map((l) => (
+                  {footer.map((l) => (
                     <a key={l.href} href={l.href}>
                       {l.label}
                     </a>

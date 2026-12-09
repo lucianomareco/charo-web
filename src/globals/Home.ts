@@ -94,14 +94,19 @@ export const Home: GlobalConfig = {
           ),
           fields: [
             { name: 'charo', label: L('Pantalla 2 · Bio', 'Screen 2 · Bio'), type: 'textarea', localized: true },
-            { name: 'scene', label: L('Pantalla 3 · Galería (título)', 'Screen 3 · Gallery (title)'), type: 'textarea', localized: true },
-            { name: 'booking', label: L('Pantalla 4 · Booking', 'Screen 4 · Booking'), type: 'textarea', localized: true },
+            { name: 'listen', label: L('Pantalla 3 · Escuchá', 'Screen 3 · Listen'), type: 'textarea', localized: true },
+            { name: 'zodiac', label: L('Pantalla 5 · The Zodiac Ritual', 'Screen 5 · The Zodiac Ritual'), type: 'textarea', localized: true },
             {
-              name: 'sceneImage',
-              label: L('Foto de fondo · Pantalla 3', 'Background photo · Screen 3'),
+              name: 'zodiacImage',
+              label: L('Foto de fondo · Pantalla 5 (Zodiac)', 'Background photo · Screen 5 (Zodiac)'),
               type: 'upload',
               relationTo: 'media',
+              admin: { description: L('Si está vacía se usa la foto de la primera edición.', 'If empty, the first edition photo is used.') },
             },
+            { name: 'booking', label: L('Pantalla 6 · Booking', 'Screen 6 · Booking'), type: 'textarea', localized: true },
+            // The gallery screen left the home; its fields stay so nothing stored is lost.
+            { name: 'scene', type: 'textarea', localized: true, admin: { hidden: true } },
+            { name: 'sceneImage', type: 'upload', relationTo: 'media', admin: { hidden: true } },
           ],
         },
         {

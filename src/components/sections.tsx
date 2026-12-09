@@ -287,9 +287,17 @@ export function Stars({ text }: { text: string }) {
 }
 
 // Navigation shared by the home and the detail pages.
+// Main menu: what a booker needs. The gallery lives in the footer only.
+const menuKeys = pageKeys.filter((k) => k !== 'gallery')
+
 export function navLinks(locale: Locale, t: UI, onHome: boolean) {
   return [
-    ...pageKeys.map((k) => ({ href: pageHref(locale, k), label: t.nav[k] })),
+    ...menuKeys.map((k) => ({ href: pageHref(locale, k), label: t.nav[k] })),
     { href: onHome ? '#booking' : `/${locale}#booking`, label: t.nav.booking },
   ]
+}
+
+// Footer: every page, gallery included.
+export function footerLinks(locale: Locale, t: UI) {
+  return pageKeys.map((k) => ({ href: pageHref(locale, k), label: t.nav[k] }))
 }

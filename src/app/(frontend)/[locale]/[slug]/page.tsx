@@ -7,6 +7,7 @@ import { Reveal } from '@/components/Reveal'
 import { BioPage } from '@/components/BioPage'
 import {
   CareerSection,
+  footerLinks,
   navLinks,
   Pic,
   ProductionSection,
@@ -112,6 +113,13 @@ export default async function DetailPage({ params }: Params) {
         <span>
           © {new Date().getFullYear()} CHARO · {t.rights}
         </span>
+        <nav className="footer-socials" aria-label="Footer">
+          {footerLinks(locale, t).map((l) => (
+            <a key={l.href} href={l.href}>
+              {l.label}
+            </a>
+          ))}
+        </nav>
         <span className="footer-socials">
           {socials.map(([k, url]) => (
             <a key={k} href={url} target="_blank" rel="noopener noreferrer">
