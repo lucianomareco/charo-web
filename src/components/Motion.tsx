@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -99,6 +100,18 @@ function makeWipe(el: HTMLElement, splits: SplitText[]) {
   return tl
 }
 
+// The big "Booking" word: its letters rise one by one out of a blur,
+// from behind her cut-out, when the screen arrives.
+function makeRise(el: HTMLElement, splits: SplitText[]) {
+  const split = SplitText.create(el, { type: 'chars' })
+  splits.push(split)
+  return gsap.fromTo(
+    split.chars,
+    { yPercent: 70, autoAlpha: 0, filter: 'blur(14px)' },
+    { yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 1.2, ease: 'expo.out', stagger: 0.07, delay: 0.15, paused: true },
+  )
+}
+
 // Home: the hero is sticky (CSS) so screen 2 slides over it while it dims;
 // after that the screens scroll normally. Each screen's content plays once
 // it is mostly in view.
@@ -124,13 +137,68 @@ function setupStage(cleanups: (() => void)[]) {
   const triggers = screens.map((s, i) => {
     const st = s.querySelector<HTMLElement>('.screen-statement')
     const wipe = st ? makeWipe(st, splits) : null
+    const word = s.querySelector<HTMLElement>('.booking-word')
+    const scrubbed = s.classList.contains('screen-booking')
+    const rise = word && !scrubbed ? makeRise(word, splits) : null
     const arrive = () => {
       s.classList.add('is-active')
       wipe?.play()
+      rise?.play()
     }
     if (!i) {
       arrive()
       return null
+    }
+    // Booking, the last screen, mirrors screen 2: it holds still once it fills
+    // the view while the word rises and the text slides in from the left with
+    // the scroll, then stays; scrolling back up plays it out the same way
+    // before the screen moves on.
+    if (scrubbed) {
+      const blocks = s.querySelectorAll('.screen-body > *')
+      const chars = word ? SplitText.create(word, { type: 'chars' }) : null
+      if (chars) splits.push(chars)
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: s, start: 'top top', end: '+=140%', pin: true, scrub: 0.6 },
+      })
+      if (chars) tl.from(chars.chars, { yPercent: 70, autoAlpha: 0, filter: 'blur(14px)', ease: 'power2.out', stagger: 0.08, duration: 0.8 }, 0)
+      tl.from(blocks, { xPercent: -30, autoAlpha: 0, ease: 'power2.out', stagger: 0.12, duration: 0.8 }, 0.35)
+      // The last stretch of the hold keeps everything still.
+      tl.to({}, { duration: 0.6 })
+      cleanups.push(() => {
+        tl.scrollTrigger?.kill()
+        tl.kill()
+        gsap.set(blocks, { clearProps: 'all' })
+      })
+      return null
+    }
+    // Screen 2 follows the scroll. Going down, the screen holds still for a
+    // while and its three blocks slide out left with the scroll before it moves on; going
+    // back up they return the same way. Scrolling up past its start, the content
+    // plays out, and plays in again on the way back down.
+    if (s.classList.contains('screen-charo')) {
+      const blocks = s.querySelectorAll('.charo-top, .charo-platforms, .charo-bottom')
+      const out = gsap.timeline({
+        scrollTrigger: { trigger: s, start: 'bottom bottom', end: '+=180%', pin: true, scrub: 0.6 },
+      })
+      // The first stretch of the hold keeps the text still, then it slides out.
+      out.to(blocks, { xPercent: -30, autoAlpha: 0, ease: 'power2.in', stagger: 0.15, duration: 1 }, 1.2)
+      cleanups.push(() => {
+        out.scrollTrigger?.kill()
+        out.kill()
+        gsap.set(blocks, { clearProps: 'all' })
+      })
+      return ScrollTrigger.create({
+        trigger: s,
+        start: 'top 55%',
+        onEnter: () => {
+          wipe?.timeScale(1)
+          arrive()
+        },
+        onLeaveBack: () => {
+          s.classList.remove('is-active')
+          wipe?.timeScale(1.8).reverse()
+        },
+      })
     }
     return ScrollTrigger.create({ trigger: s, start: 'top 70%', once: true, onEnter: arrive })
   })
@@ -195,7 +263,7 @@ function setupCursor(cursor: HTMLDivElement | null, cleanups: (() => void)[]) {
   })
 }
 
-function setupCurtain(curtain: HTMLDivElement | null, cleanups: (() => void)[]) {
+function setupCurtain(curtain: HTMLDivElement | null, cleanups: (() => void)[], go: (href: string) => void) {
   if (!curtain) return
   const html = document.documentElement
   let busy = false
@@ -249,16 +317,24 @@ function setupCurtain(curtain: HTMLDivElement | null, cleanups: (() => void)[]) 
       return
     }
 
-    // Language switch (and any other same-site page link).
+    // Language switch (and any other same-site page link). Pages change without
+    // a reload so the set keeps playing (lib/music); files and the admin load normally.
     const url = new URL(link.href, location.href)
-    if (url.origin === location.origin && url.pathname !== location.pathname && !url.pathname.startsWith('/admin')) {
+    const page =
+      url.origin === location.origin &&
+      url.pathname !== location.pathname &&
+      !url.pathname.startsWith('/admin') &&
+      !url.pathname.startsWith('/api') &&
+      !/\.[a-z0-9]+$/i.test(url.pathname)
+    if (page) {
       e.preventDefault()
-      if (reducedMotion()) return void (location.href = url.href)
+      const href = url.pathname + url.search + url.hash
+      if (reducedMotion()) return go(href)
       cover(() => {
         try {
           sessionStorage.setItem(CURTAIN_KEY, '1')
         } catch {}
-        location.href = url.href
+        go(href)
       })
     }
   }
@@ -281,11 +357,12 @@ function setupCurtain(curtain: HTMLDivElement | null, cleanups: (() => void)[]) 
 export function Motion() {
   const curtainRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger, SplitText)
     const cleanups: (() => void)[] = []
-    setupCurtain(curtainRef.current, cleanups)
+    setupCurtain(curtainRef.current, cleanups, (href) => router.push(href))
     setupCursor(cursorRef.current, cleanups)
     setupLenis(cleanups)
     let started = false
@@ -305,6 +382,7 @@ export function Motion() {
       started = true
       cleanups.reverse().forEach((fn) => fn())
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (

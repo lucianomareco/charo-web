@@ -4,14 +4,12 @@ import { Hero } from '@/components/Hero'
 import { LazyVideo } from '@/components/LazyVideo'
 import { Motion } from '@/components/Motion'
 import { Reel } from '@/components/Reel'
-import { YouTube } from '@/components/YouTube'
 import { Reveal } from '@/components/Reveal'
 import { SocialIcon } from '@/components/SocialIcon'
 import { Splash } from '@/components/Splash'
 import { footerLinks, navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
-import { getContent, media, youtubeId } from '@/lib/content'
+import { getContent, media } from '@/lib/content'
 import { isLocale, ui } from '@/lib/i18n'
-import { INTRO_SEEN_KEY } from '@/lib/intro'
 import { pageHref } from '@/lib/pages'
 
 export const revalidate = 3600
@@ -20,12 +18,16 @@ export const revalidate = 3600
 // events, brands): hero, bio, listen, trusted by, The Zodiac Ritual, booking.
 // Screen 2 rises over the pinned hero; the rest scroll normally.
 // The gallery has its own page, linked from the footer.
+// Full-screen landscape photos: on a portrait phone they are cropped to the
+// screen height, so the browser needs a file ~1.5× the height wide, not 100vw.
+const COVER_SIZES = '(orientation: portrait) 150vh, 100vw'
+
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = ui[locale]
   const { home, site } = await getContent(locale)
-  const { hero, bio, residencies, career, lineup, contact, screens, music, production } = home
+  const { hero, bio, residencies, career, lineup, contact, screens, production } = home
 
   const socials = socialsOf(site)
   const logoUrl = media(site.logo)?.url || '/charo-logo.png'
@@ -50,9 +52,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const careerHref = pageHref(locale, 'career')
   const zodiacHref = pageHref(locale, 'zodiac')
   const editions = (production?.editions || []).filter((e) => media(e.image))
-  const zodiacImage = screens?.zodiacImage || editions[0]?.image
-  const ytId = youtubeId(music?.youtubeUrl)
-  const listenLinks = socials.filter(([k]) => k !== 'instagram')
+  const listenImage = screens?.sceneImage
   const footer = footerLinks(locale, t)
   const videoUrl = media(hero?.video)?.url
   const posterUrl = media(hero?.poster)?.sizes?.large?.url || media(hero?.poster)?.url
@@ -61,11 +61,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <>
       {intro?.enabled !== false && (
         <>
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `try{var d=document.documentElement;d.classList.add(localStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?'intro-skip':'intro-active')}catch(e){}`,
-            }}
-          />
+          {/* The class that hides the page under the intro is set by the script in the layout. */}
           <noscript>
             <style>{'.splash{display:none}'}</style>
           </noscript>
@@ -96,6 +92,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               posterUrl={posterUrl}
               logoUrl={logoUrl}
               links={links.slice(0, 4)}
+              socials={socials}
             />
           </div>
 
@@ -113,18 +110,23 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                     {bio.stats.map((s) => `${s.value} ${s.label}`).join(' · ')}
                   </p>
                 )}
-                {socials.length > 0 && (
-                  <ul className="charo-band" data-in style={{ ['--i' as string]: 3 }}>
-                    {socials.map(([k, url]) => (
-                      <li key={k}>
-                        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={socialIcons[k]}>
-                          <SocialIcon name={k} />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
+              {socials.length > 0 && (
+                <ul className="charo-platforms" aria-label={t.followHer}>
+                  {socials.map(([k, url], i) => (
+                    <li key={k} data-in style={{ ['--i' as string]: 3 + i }}>
+                      <a className={`platform platform-${k}`} href={url} target="_blank" rel="noopener noreferrer">
+                        <SocialIcon name={k} />
+                        <span className="platform-text">
+                          <span className="platform-name">{socialIcons[k]}</span>
+                          <span className="platform-note">{t.platforms[k as keyof typeof t.platforms]}</span>
+                        </span>
+                        <span className="platform-arrow" aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="charo-bottom">
                 <h2 className="screen-statement">
                   <Stars text={screens?.charo || t.charoStatement} />
@@ -140,42 +142,17 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           </div>
 
-          {/* 3 · LISTEN: the first thing a booker wants is to hear her. */}
-          {(ytId || listenLinks.length > 0) && (
-            <section className="screen screen-listen" id="escucha" aria-label={music?.heading || t.listen}>
-              <div className="screen-body listen-body">
-                <p className="screen-tag" data-in>
-                  ( {music?.heading || t.listen} )
-                </p>
-                <h2 className="screen-statement">
-                  <Stars text={screens?.listen || t.listenStatement} />
-                </h2>
-                {ytId && (
-                  <div className="listen-player" data-in>
-                    <YouTube id={ytId} title={`CHARO · ${music?.heading || t.listen}`} />
-                  </div>
-                )}
-                {listenLinks.length > 0 && (
-                  <div className="listen-links" data-in>
-                    {listenLinks.map(([k, url]) => (
-                      <a key={k} href={url} target="_blank" rel="noopener noreferrer">
-                        [ {socialIcons[k]} ↗ ]
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* 4 · TRUSTED BY: residencies, hotels and brands — the social proof. */}
+          {/* 3 · TRUSTED BY: residencies, hotels and brands over the orange portrait. */}
           <section className="screen screen-career" id="trayectoria" aria-label={t.trusted}>
-            <p className="screen-tag career-tag" data-in>
-              ( {t.trusted} )
-            </p>
+            {listenImage && (
+              <div className="scene-photo career-photo" aria-hidden="true">
+                <Pic m={listenImage} sizes={COVER_SIZES} />
+              </div>
+            )}
+            <div className="screen-shade career-shade" aria-hidden="true" />
             <div className="screen-body career-body">
               {lists.map((l, li) => (
-                <div key={l.key} className={`credit credit-${li + 1}`} data-in style={{ ['--i' as string]: li }}>
+                <div key={l.key} className={`credit credit-${li + 1} credit-${l.key}`} data-in style={{ ['--i' as string]: li }}>
                   <h3 className="credit-head">
                     {l.label} <sup>({String(l.items.length).padStart(2, '0')})</sup>
                   </h3>
@@ -193,18 +170,16 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                   </a>
                 </div>
               ))}
+              {/* Phone: one link for the whole career instead of one per list. */}
+              <a className="scene-cta career-cta" href={careerHref} data-in>
+                [ {t.careerCta} ]
+              </a>
             </div>
           </section>
 
-          {/* 5 · THE ZODIAC RITUAL: her own event series, what sets her apart. */}
+          {/* 5 · THE ZODIAC RITUAL: her own event series, on black between two photo screens. */}
           {(editions.length > 0 || production?.heading) && (
             <section className="screen screen-scene screen-zodiac" id="zodiac" aria-label={t.cards.zodiac}>
-              {zodiacImage && (
-                <div className="scene-photo" aria-hidden="true">
-                  <Pic m={zodiacImage} sizes="100vw" />
-                </div>
-              )}
-              <div className="screen-shade scene-shade" aria-hidden="true" />
               <div className="screen-body scene-body">
                 <h2 className="screen-statement">
                   <a href={zodiacHref}>
@@ -246,14 +221,30 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           {/* 6 · BOOKING */}
           <section className="screen screen-booking" id="booking" aria-label={t.screenBooking}>
-            {videoUrl && (
-              <LazyVideo className="screen-video" src={videoUrl} poster={posterUrl || undefined} />
+            {screens?.bookingImage ? (
+              <>
+                <div className="scene-photo booking-photo" aria-hidden="true">
+                  <Pic m={screens.bookingImage} sizes={COVER_SIZES} />
+                </div>
+                {/* Layers: photo, the word, her shadow at half strength, then her on top. */}
+                <h2 className="booking-word">{contact?.heading || t.nav.booking}</h2>
+                {screens.bookingShadow && (
+                  <div className="scene-photo booking-photo booking-cutout booking-shadow" aria-hidden="true">
+                    <Pic m={screens.bookingShadow} sizes={COVER_SIZES} />
+                  </div>
+                )}
+                {screens.bookingCutout && (
+                  <div className="scene-photo booking-photo booking-cutout" aria-hidden="true">
+                    <Pic m={screens.bookingCutout} sizes={COVER_SIZES} />
+                  </div>
+                )}
+              </>
+            ) : (
+              videoUrl && <LazyVideo className="screen-video" src={videoUrl} poster={posterUrl || undefined} />
             )}
-            <div className="screen-shade" aria-hidden="true" />
+            <div className="screen-shade booking-shade" aria-hidden="true" />
             <div className="screen-body">
-              <h2 className="screen-statement">
-                <Stars text={screens?.booking || t.bookingStatement} />
-              </h2>
+              {!screens?.bookingImage && <h2 className="booking-word">{contact?.heading || t.nav.booking}</h2>}
               {contact?.body && (
                 <p className="screen-text" data-in>
                   {contact.body}

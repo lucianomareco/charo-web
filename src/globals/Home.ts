@@ -94,19 +94,57 @@ export const Home: GlobalConfig = {
           ),
           fields: [
             { name: 'charo', label: L('Pantalla 2 · Bio', 'Screen 2 · Bio'), type: 'textarea', localized: true },
-            { name: 'listen', label: L('Pantalla 3 · Escuchá', 'Screen 3 · Listen'), type: 'textarea', localized: true },
+            { name: 'listen', type: 'textarea', localized: true, admin: { hidden: true } },
             { name: 'zodiac', label: L('Pantalla 5 · The Zodiac Ritual', 'Screen 5 · The Zodiac Ritual'), type: 'textarea', localized: true },
             {
               name: 'zodiacImage',
-              label: L('Foto de fondo · Pantalla 5 (Zodiac)', 'Background photo · Screen 5 (Zodiac)'),
               type: 'upload',
               relationTo: 'media',
-              admin: { description: L('Si está vacía se usa la foto de la primera edición.', 'If empty, the first edition photo is used.') },
+              // The Zodiac screen is black now; the stored photo stays.
+              admin: { hidden: true },
             },
-            { name: 'booking', label: L('Pantalla 6 · Booking', 'Screen 6 · Booking'), type: 'textarea', localized: true },
-            // The gallery screen left the home; its fields stay so nothing stored is lost.
+            // The booking screen now shows only the word; the old line stays stored.
+            { name: 'booking', type: 'textarea', localized: true, admin: { hidden: true } },
+            {
+              name: 'bookingImage',
+              label: L('Foto de fondo · Booking', 'Background photo · Booking'),
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: L('Si está vacía se usa el video del inicio.', 'If empty, the hero video is used.') },
+            },
+            {
+              name: 'bookingShadow',
+              label: L('Recorte con sombra · Booking (90%)', 'Cut-out with shadow · Booking (90%)'),
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description: L(
+                  'La persona con su sombra, sin fondo. Va al 90% entre la palabra y el recorte de la persona.',
+                  'The person with her shadow, no background. Shown at 90% between the word and the person cut-out.',
+                ),
+              },
+            },
+            {
+              name: 'bookingCutout',
+              label: L('Recorte de la persona · Booking', 'Cut-out of the person · Booking'),
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description: L(
+                  'La misma foto sin fondo (WebP o PNG transparente). La palabra Booking queda entre la foto y este recorte.',
+                  'The same photo without background (transparent WebP or PNG). The word Booking sits between the photo and this cut-out.',
+                ),
+              },
+            },
+            // The gallery screen left the home; its title stays so nothing stored is lost.
             { name: 'scene', type: 'textarea', localized: true, admin: { hidden: true } },
-            { name: 'sceneImage', type: 'upload', relationTo: 'media', admin: { hidden: true } },
+            // Same column as the old gallery photo: it already holds the orange portrait.
+            {
+              name: 'sceneImage',
+              label: L('Foto de fondo · Pantalla 3 (Trayectoria)', 'Background photo · Screen 3 (Career)'),
+              type: 'upload',
+              relationTo: 'media',
+            },
           ],
         },
         {

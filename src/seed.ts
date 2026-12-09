@@ -192,7 +192,7 @@ async function run() {
       },
       contact: {
         heading: 'Booking',
-        body: 'Fiestas, hoteles, marcas y eventos privados. Escribime y armamos la propuesta.',
+        body: 'Hoteles, eventos privados, marcas y clubes.',
       },
     },
   })
@@ -245,7 +245,7 @@ async function run() {
       },
       contact: {
         heading: 'Booking',
-        body: 'Parties, hotels, brands and private events. Write to me and we’ll shape the proposal.',
+        body: 'Hotels, private events, brands and clubs.',
       },
     },
   })

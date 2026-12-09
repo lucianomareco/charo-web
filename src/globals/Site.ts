@@ -73,9 +73,10 @@ export const Site: GlobalConfig = {
           type: 'text' as const,
           validate: (v: unknown) => isHex(v) || 'Usá un color hex, por ejemplo #ff0063',
           admin: {
+            components: { Field: '/components/admin/ColorField#ColorField' },
             placeholder: '#ff0063',
             condition: (_: unknown, sibling: { preset?: string }) => sibling?.preset === 'custom',
-            description: L('Formato hex, por ejemplo #ff0063. Vacío usa Noche rosa.', 'Hex, e.g. #ff0063. Empty uses Pink night.'),
+            description: L('Elegí el color con el cuadrado o escribí el hex. Vacío usa Noche rosa.', 'Pick with the swatch or type the hex. Empty uses Pink night.'),
           },
         })),
       ],

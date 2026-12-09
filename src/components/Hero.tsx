@@ -1,7 +1,9 @@
 'use client'
 
+import { playMusic } from '@/lib/music'
 import { useEffect, useRef } from 'react'
 import { UNMUTE_EVENT } from '@/lib/intro'
+import { SocialIcon } from './SocialIcon'
 import type { UI } from '@/lib/i18n'
 
 type Props = {
@@ -13,7 +15,11 @@ type Props = {
   logoUrl: string
   /** Shortcuts under the logo on mobile. */
   links?: { href: string; label: string }[]
+  /** [platform, url] pairs: icons above the scroll cue (under the links on mobile). */
+  socials?: [string, string][]
 }
+
+const NAMES: Record<string, string> = { instagram: 'Instagram', youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
 
 // Stacked frame layout: colour W×H on top, matte (W/2)×(H/2) below it.
 const COLOR_V = 2 / 3 // share of the frame height taken by the colour part
@@ -33,13 +39,8 @@ void main(){
 
 // Where the DJ is (share of the frame width) in each shot of the hero video,
 // so narrow screens crop around her instead of the centre. [start s, x].
-const SHOT_FOCUS: [number, number][] = [
-  [0, 0.65], // front
-  [9.5, 0.4], // side
-  [25.5, 0.5], // drone
-  [39.21, 0.6], // front
-  [51.46, 0.46], // side
-]
+// The hero is a single front shot (11 s loop whose end fades into its start).
+const SHOT_FOCUS: [number, number][] = [[0, 0.62]]
 
 function focusAt(time: number) {
   let x = 0.5
@@ -148,19 +149,14 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
   }
 }
 
-export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [] }: Props) {
+export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [], socials = [] }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
   const fgRef = useRef<HTMLCanvasElement>(null)
 
-  // The intro's "tap to listen" button turns the sound on.
+  // The intro's "tap to listen" button starts the set (the clip stays muted).
   useEffect(() => {
-    const unmute = () => {
-      const v = videoRef.current
-      if (!v) return
-      v.muted = false
-      v.play().catch(() => {})
-    }
+    const unmute = () => void playMusic()
     window.addEventListener(UNMUTE_EVENT, unmute)
     return () => window.removeEventListener(UNMUTE_EVENT, unmute)
   }, [])
@@ -258,6 +254,17 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [] }
         </div>
       )}
       <div className="hero-shade" />
+      {socials.length > 0 && (
+        <ul className="hero-socials">
+          {socials.map(([k, url]) => (
+            <li key={k}>
+              <a href={url} target="_blank" rel="noopener noreferrer" aria-label={NAMES[k] || k}>
+                <SocialIcon name={k} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       <a href="#bio" className="scroll-cue">
         {t.scroll}
       </a>

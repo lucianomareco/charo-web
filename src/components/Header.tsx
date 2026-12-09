@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import type { Locale, UI } from '@/lib/i18n'
+import { SoundButton } from './SoundButton'
 
 type NavLink = { href: string; label: string }
 type Props = {
@@ -87,6 +88,7 @@ export function Header({ locale, t, logoUrl, links, altHref, bookingHref }: Prop
         ))}
       </nav>
       <div className="header-actions">
+        <SoundButton onLabel={t.musicOn} offLabel={t.musicOff} />
         <a ref={langRef} className="lang" href={altHref} hrefLang={other} aria-label={other === 'en' ? 'English' : 'Español'}>
           <span className={locale === 'es' ? 'on' : ''}>ES</span>/<span className={locale === 'en' ? 'on' : ''}>EN</span>
         </a>

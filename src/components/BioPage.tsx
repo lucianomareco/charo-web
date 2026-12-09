@@ -8,6 +8,7 @@ import { SocialIcon } from '@/components/SocialIcon'
 import { paragraphs, youtubeId } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { Pic, socialIcons, socialsOf, Stars } from './sections'
+import { BioHeroVideo } from './BioHeroVideo'
 
 const VIDEO = '/media/bio-loop.mp4'
 const POSTER = '/media/bio-loop.jpg'
@@ -54,120 +55,128 @@ export function BioPage({ home, site, t, locale }: P) {
   return (
     <div className="bio2">
       {/* 1 · Hero: the loop, a stack of short facts, the statement cut out of a white band */}
-      <section className="bio2-hero" aria-label={bio?.heading || t.nav.bio}>
-        <div className="bio2-hero-media">
-          <LoopVideo className="bio2-hero-blur" />
-          <LoopVideo className="bio2-hero-video" eager />
+      {/* The loop stays pinned to the screen; the title band and the panels scroll up over it.
+          The wrapper ends after the panels, so the pinned video never reaches the press section or the footer. */}
+      <div className="bio2-stack">
+        <div className="bio2-hero-media" aria-hidden="true">
+          <BioHeroVideo className="bio2-hero-video" />
         </div>
-        {hero?.location && (
-          <ul className="bio2-facts">
-            <li>{hero.location}</li>
-          </ul>
-        )}
-        <div className="bio2-hero-bar">
-          <span>[ {t.scroll} ]</span>
-          <span>[ {bio?.heading || t.nav.bio} ]</span>
-        </div>
-        <h1 className="bio2-knockout">
-          <Stars text={statement} />
-        </h1>
-      </section>
-
-      {/* 2 · White panels */}
-      <div className="bio2-panels">
-        <article className="bio2-panel bio2-panel-intro">
-          <Squares />
-          {paras[0] && (
-            <p className="bio2-sub" data-reveal>
-              {paras[0]}
-            </p>
-          )}
-          {bio?.image && (
-            <div className="bio2-photo" data-reveal>
-              <Pic m={bio.image} sizes="(min-width: 900px) 50vw, 100vw" />
-            </div>
-          )}
-          {paras[2] && <p className="bio2-small">{paras[2]}</p>}
-        </article>
-
-        <article className="bio2-panel bio2-panel-center">
-          <Squares />
-          <p className="bio2-tag">( {t.nav.bio} )</p>
-          <div className="bio2-center">
-            {paras[1] && (
-              <p className="bio2-big" data-reveal>
-                {paras[1]}
-              </p>
-            )}
-            {!!stats.length && (
-              <dl className="bio2-stats" data-reveal>
-                {stats.map((s) => (
-                  <div key={s.id}>
-                    <dt>{s.value}</dt>
-                    <dd>{s.label}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-          {socials.length > 0 && (
-            <ul className="bio2-socials">
-              {socials.map(([k, url]) => (
-                <li key={k}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={socialIcons[k]}>
-                    <SocialIcon name={k} />
-                  </a>
-                </li>
-              ))}
+        <section className="bio2-hero" aria-label={bio?.heading || t.nav.bio}>
+          {hero?.location && (
+            <ul className="bio2-facts">
+              <li>{hero.location}</li>
             </ul>
           )}
-        </article>
+          <div className="bio2-hero-bar">
+            <span>[ {t.scroll} ]</span>
+            <span>[ {bio?.heading || t.nav.bio} ]</span>
+          </div>
+          <h1 className="bio2-knockout">
+            <Stars text={statement} />
+          </h1>
+        </section>
 
-        {!!artists.length && (
-          <article className="bio2-panel bio2-panel-list">
+        {/* 2 · White panels */}
+        <div className="bio2-panels">
+          <article className="bio2-panel bio2-panel-intro">
             <Squares />
-            <h2 className="bio2-label">{lineup?.heading}</h2>
-            <ol className="bio2-list">
-              {artists.map((a, i) => (
-                <li key={a.id}>
-                  <span className="bio2-n">{pad(i + 1)}</span>
-                  <span className="bio2-name">{a.name}</span>
-                  {a.country && <span className="bio2-meta">{a.country}</span>}
-                </li>
-              ))}
-            </ol>
-          </article>
-        )}
-
-        {(ytId || music?.soundcloudUrl) && (
-          <article className="bio2-panel bio2-panel-music" id="music">
-            <Squares />
-            <h2 className="bio2-label">{music?.heading || t.listen}</h2>
-            {ytId && (
-              <div className="bio2-embed" data-reveal>
-                <YouTube id={ytId} title={`CHARO · ${music?.heading || 'Set'}`} />
+            {paras[0] && (
+              <p className="bio2-sub" data-reveal>
+                {paras[0]}
+              </p>
+            )}
+            {bio?.image && (
+              <div className="bio2-photo" data-reveal>
+                <Pic m={bio.image} sizes="(min-width: 900px) 50vw, 100vw" />
               </div>
             )}
-            {music?.soundcloudUrl && (
-              <iframe
-                className="bio2-sc"
-                title="SoundCloud"
-                loading="lazy"
-                allow="autoplay"
-                src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(music.soundcloudUrl)}&color=%23ff0063&hide_related=true&show_comments=false&visual=true`}
-              />
-            )}
-            <div className="bio2-platforms">
-              {socials
-                .filter(([k]) => k !== 'instagram')
-                .map(([k, url]) => (
-                  <a key={k} href={url} target="_blank" rel="noopener noreferrer">
-                    [ {socialIcons[k]} ]
-                  </a>
-                ))}
-            </div>
+            {paras[2] && <p className="bio2-small">{paras[2]}</p>}
           </article>
-        )}
+
+          <article className="bio2-panel bio2-panel-center">
+            <Squares />
+            <p className="bio2-tag">( {t.nav.bio} )</p>
+            <div className="bio2-center">
+              {paras[1] && (
+                <p className="bio2-big" data-reveal>
+                  {paras[1]}
+                </p>
+              )}
+              {!!stats.length && (
+                <dl className="bio2-stats" data-reveal>
+                  {stats.map((s) => (
+                    <div key={s.id}>
+                      <dt>{s.value}</dt>
+                      <dd>{s.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            {socials.length > 0 && (
+              <ul className="bio2-socials">
+                {socials.map(([k, url]) => (
+                  <li key={k}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={socialIcons[k]}
+                    >
+                      <SocialIcon name={k} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+
+          {!!artists.length && (
+            <article className="bio2-panel bio2-panel-list">
+              <Squares />
+              <h2 className="bio2-label">{lineup?.heading}</h2>
+              <ol className="bio2-list">
+                {artists.map((a, i) => (
+                  <li key={a.id}>
+                    <span className="bio2-n">{pad(i + 1)}</span>
+                    <span className="bio2-name">{a.name}</span>
+                    {a.country && <span className="bio2-meta">{a.country}</span>}
+                  </li>
+                ))}
+              </ol>
+            </article>
+          )}
+
+          {(ytId || music?.soundcloudUrl) && (
+            <article className="bio2-panel bio2-panel-music" id="music">
+              <Squares />
+              <h2 className="bio2-label">{music?.heading || t.listen}</h2>
+              {ytId && (
+                <div className="bio2-embed" data-reveal>
+                  <YouTube id={ytId} title={`CHARO · ${music?.heading || 'Set'}`} />
+                </div>
+              )}
+              {music?.soundcloudUrl && (
+                <iframe
+                  className="bio2-sc"
+                  title="SoundCloud"
+                  loading="lazy"
+                  allow="autoplay"
+                  src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(music.soundcloudUrl)}&color=%23ff0063&hide_related=true&show_comments=false&visual=true`}
+                />
+              )}
+              <div className="bio2-platforms">
+                {socials
+                  .filter(([k]) => k !== 'instagram')
+                  .map(([k, url]) => (
+                    <a key={k} href={url} target="_blank" rel="noopener noreferrer">
+                      [ {socialIcons[k]} ]
+                    </a>
+                  ))}
+              </div>
+            </article>
+          )}
+        </div>
       </div>
 
       {/* 3 · Press on dark, cards that slide sideways on the phone */}
@@ -195,7 +204,13 @@ export function BioPage({ home, site, t, locale }: P) {
                 </>
               )
               return item.url ? (
-                <a key={item.id} className="bio2-card" href={item.url} target="_blank" rel="noopener noreferrer">
+                <a
+                  key={item.id}
+                  className="bio2-card"
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {inner}
                 </a>
               ) : (

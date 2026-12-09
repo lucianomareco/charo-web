@@ -44,7 +44,8 @@ const T = {
 // Palette colors, read from the CSS variables set on <html> (see lib/palette.ts).
 const cssColor = (name: string, fallback: string) =>
   (typeof window !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || fallback
-// BASE matches the splash background; INK must match .splash-statement, so the canvas hand-over is seamless.
+// BASE matches the splash background; INK is the statement colour at the hand-over (it starts violet and
+// is tweened to the accent before the cut), so the canvas copy is seamless.
 const baseColor = () => cssColor('--c-primary', '#ff0063')
 const inkColor = () => cssColor('--c-accent', '#3ffbbf')
 
@@ -203,7 +204,12 @@ export function Splash({ statement, left, right, tapLabel, skipLabel }: Props) {
   useEffect(() => {
     const el = root.current
     const html = document.documentElement
-    if (!el || html.classList.contains('intro-skip')) {
+    // After a page change without reload the inline script in the page does not run again.
+    let seen = false
+    try {
+      seen = localStorage.getItem(INTRO_SEEN_KEY) === '1'
+    } catch {}
+    if (!el || html.classList.contains('intro-skip') || seen) {
       finishIntro()
       return
     }
@@ -219,7 +225,8 @@ export function Splash({ statement, left, right, tapLabel, skipLabel }: Props) {
     CustomEase.create('introScale', 'M0,0 C0.55,0 0.75,0.35 1,1')
 
     html.classList.add('intro-active')
-    const needsTap = window.matchMedia('(max-width: 991px)').matches
+    // No tap step on any screen: the intro plays through and leaves on its own.
+    const needsTap = false
     let tl: gsap.core.Timeline | null = null
     let exit: gsap.core.Timeline | null = null
     let split: SplitText | null = null
@@ -332,6 +339,8 @@ export function Splash({ statement, left, right, tapLabel, skipLabel }: Props) {
 
       tl.to(lists, { autoAlpha: 0, duration: 0.95, ease: 'power2.out' }, T.listsFade)
       ex.to(bgRef.current!.children, { autoAlpha: 0, duration: 0.62, ease: 'power2.inOut' }, at(T.textureFade))
+      // While the background turns violet, the statement turns from violet to the accent.
+      ex.to(headingRef.current, { color: inkColor(), duration: 0.62, ease: 'power2.inOut' }, at(T.textureFade))
       // A tap can come while the lists are still fading out.
       if (needsTap) ex.to(lists, { autoAlpha: 0, duration: 0.3, ease: 'power2.out' }, 0)
       ex
@@ -392,8 +401,8 @@ export function Splash({ statement, left, right, tapLabel, skipLabel }: Props) {
       ref={root}
       className="splash"
       onClick={(e) => {
-        // Desktop: a click anywhere skips. Mobile: only the buttons act.
-        if (e.target === e.currentTarget && !window.matchMedia('(max-width: 991px)').matches) {
+        // A click anywhere skips.
+        if (e.target === e.currentTarget) {
           window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
         }
       }}

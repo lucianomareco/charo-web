@@ -158,6 +158,7 @@ export interface User {
 export interface Media {
   id: number;
   alt?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -291,6 +292,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -390,11 +392,20 @@ export interface Home {
     charo?: string | null;
     listen?: string | null;
     zodiac?: string | null;
-    /**
-     * If empty, the first edition photo is used.
-     */
     zodiacImage?: (number | null) | Media;
     booking?: string | null;
+    /**
+     * If empty, the hero video is used.
+     */
+    bookingImage?: (number | null) | Media;
+    /**
+     * The person with her shadow, no background. Shown at 90% between the word and the person cut-out.
+     */
+    bookingShadow?: (number | null) | Media;
+    /**
+     * The same photo without background (transparent WebP or PNG). The word Booking sits between the photo and this cut-out.
+     */
+    bookingCutout?: (number | null) | Media;
     scene?: string | null;
     sceneImage?: (number | null) | Media;
   };
@@ -542,23 +553,23 @@ export interface Site {
   palette: {
     preset: 'nocheRosa' | 'atardecer' | 'ritual' | 'custom';
     /**
-     * Hex, e.g. #ff0063. Empty uses Pink night.
+     * Pick with the swatch or type the hex. Empty uses Pink night.
      */
     night?: string | null;
     /**
-     * Hex, e.g. #ff0063. Empty uses Pink night.
+     * Pick with the swatch or type the hex. Empty uses Pink night.
      */
     paper?: string | null;
     /**
-     * Hex, e.g. #ff0063. Empty uses Pink night.
+     * Pick with the swatch or type the hex. Empty uses Pink night.
      */
     primary?: string | null;
     /**
-     * Hex, e.g. #ff0063. Empty uses Pink night.
+     * Pick with the swatch or type the hex. Empty uses Pink night.
      */
     deep?: string | null;
     /**
-     * Hex, e.g. #ff0063. Empty uses Pink night.
+     * Pick with the swatch or type the hex. Empty uses Pink night.
      */
     accent?: string | null;
   };
@@ -592,6 +603,9 @@ export interface HomeSelect<T extends boolean = true> {
         zodiac?: T;
         zodiacImage?: T;
         booking?: T;
+        bookingImage?: T;
+        bookingShadow?: T;
+        bookingCutout?: T;
         scene?: T;
         sceneImage?: T;
       };

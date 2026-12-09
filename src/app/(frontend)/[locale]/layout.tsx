@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import localFont from 'next/font/local'
+import { INTRO_SEEN_KEY } from '@/lib/intro'
 import React from 'react'
 import { getContent, media } from '@/lib/content'
 import { isLocale, locales } from '@/lib/i18n'
@@ -49,19 +50,23 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const { site } = await getContent(locale)
+  const { site, home } = await getContent(locale)
+  const intro = home.intro?.enabled !== false
   const palette = paletteVars(resolvePalette(site.palette))
   return (
     // The inline intro script adds classes to <html> before hydration.
     // The palette chosen in the admin arrives as CSS variables on <html>.
     <html lang={locale} className={nohemi.variable} style={palette as React.CSSProperties} suppressHydrationWarning>
       <body>
-        {/* Arriving through the pink curtain (language switch / detail pages): keep it up until Motion reveals. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{sessionStorage.getItem('charo-curtain')==='1'&&document.documentElement.classList.add('curtain-enter')}catch(e){}`,
-          }}
-        />
+        {/* Runs once, before the first paint (pages then change without a reload):
+            arriving through the pink curtain keeps it up until Motion reveals, and on
+            the home page the intro either plays or is skipped if already seen.
+            On a language switch React re-renders it and logs a dev-only notice. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var d=document.documentElement;sessionStorage.getItem('charo-curtain')==='1'&&d.classList.add('curtain-enter');${
+            intro
+              ? `/^\\/(es|en)\\/?$/.test(location.pathname)&&d.classList.add(localStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?'intro-skip':'intro-active')`
+              : ''
+          }}catch(e){}` }} />
         {children}
       </body>
     </html>
