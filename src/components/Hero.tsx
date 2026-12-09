@@ -188,6 +188,23 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [] }
     return () => cancelAnimationFrame(raf)
   }, [layeredUrl, videoUrl])
 
+  // Start as soon as a few frames are in: autoplay alone waits until the
+  // browser guesses the whole clip can play through, which took ~15 s.
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    const go = () => {
+      if (v.paused) v.play().catch(() => {})
+    }
+    go()
+    v.addEventListener('canplay', go)
+    v.addEventListener('loadeddata', go)
+    return () => {
+      v.removeEventListener('canplay', go)
+      v.removeEventListener('loadeddata', go)
+    }
+  }, [layeredUrl, videoUrl])
+
   // Layered mode: background, then the logo, then the DJ cut out on top.
   useEffect(() => {
     if (!layeredUrl || !videoRef.current || !bgRef.current || !fgRef.current) return

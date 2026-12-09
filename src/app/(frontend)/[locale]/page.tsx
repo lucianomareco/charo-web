@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Hero } from '@/components/Hero'
+import { LazyVideo } from '@/components/LazyVideo'
 import { Motion } from '@/components/Motion'
 import { Reel } from '@/components/Reel'
 import { YouTube } from '@/components/YouTube'
@@ -246,7 +247,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           {/* 6 · BOOKING */}
           <section className="screen screen-booking" id="booking" aria-label={t.screenBooking}>
             {videoUrl && (
-              <video className="screen-video" src={videoUrl} poster={posterUrl || undefined} autoPlay muted loop playsInline preload="none" aria-hidden="true" />
+              <LazyVideo className="screen-video" src={videoUrl} poster={posterUrl || undefined} />
             )}
             <div className="screen-shade" aria-hidden="true" />
             <div className="screen-body">
