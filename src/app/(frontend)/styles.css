@@ -483,8 +483,8 @@ a {
 .hero-title {
   margin: 0;
   line-height: 0;
-  /* Half strength: in layered mode it sits between the DJ and the background. */
-  opacity: 0.5;
+  /* Faint: in layered mode it sits between the DJ and the background. */
+  opacity: 0.25;
 }
 
 .hero-title img {
