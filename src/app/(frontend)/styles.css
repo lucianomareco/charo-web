@@ -483,8 +483,8 @@ a {
 .hero-title {
   margin: 0;
   line-height: 0;
-  /* Watermark: the big wordmark sits very faint over the video. */
-  opacity: 0.15;
+  /* Half strength: in layered mode it sits between the DJ and the background. */
+  opacity: 0.5;
 }
 
 .hero-title img {
