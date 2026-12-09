@@ -5,13 +5,12 @@ import { Motion } from '@/components/Motion'
 import { PhotoStack } from '@/components/PhotoStack'
 import { Reveal } from '@/components/Reveal'
 import { BioPage } from '@/components/BioPage'
+import { CareerPage } from '@/components/CareerPage'
 import {
-  CareerSection,
   footerLinks,
   navLinks,
   Pic,
   ProductionSection,
-  ResidenciesSection,
   socialIcons,
   socialsOf,
 } from '@/components/sections'
@@ -82,19 +81,14 @@ export default async function DetailPage({ params }: Params) {
       <Reveal />
 
       <main className={`detail detail-${key}`}>
-        {key !== 'bio' && (
+        {key !== 'bio' && key !== 'career' && (
           <a className="detail-back" href={`/${locale}`}>
             <span aria-hidden>←</span> {t.back}
           </a>
         )}
 
         {key === 'bio' && <BioPage {...p} locale={locale} />}
-        {key === 'career' && (
-          <>
-            <ResidenciesSection {...p} />
-            <CareerSection {...p} />
-          </>
-        )}
+        {key === 'career' && <CareerPage {...p} locale={locale} />}
         {key === 'zodiac' && <ProductionSection {...p} />}
 
         <nav className="detail-next" aria-label={t.next}>

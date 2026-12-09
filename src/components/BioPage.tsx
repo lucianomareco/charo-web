@@ -16,7 +16,7 @@ type P = { home: Home; site: Site; t: UI; locale: Locale }
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-function Squares() {
+export function Squares() {
   return (
     <div className="bio2-squares" aria-hidden="true">
       <i />
@@ -25,7 +25,7 @@ function Squares() {
   )
 }
 
-function LoopVideo({ className, eager }: { className: string; eager?: boolean }) {
+export function LoopVideo({ className, eager }: { className: string; eager?: boolean }) {
   return (
     <video
       className={className}
@@ -50,7 +50,6 @@ export function BioPage({ home, site, t, locale }: P) {
   const socials = socialsOf(site)
   // The home already says who she is and how she sounds; this page has its own title.
   const statement = t.bioTitle
-  const closing = screens?.booking || t.bookingStatement
 
   return (
     <div className="bio2">
@@ -210,26 +209,34 @@ export function BioPage({ home, site, t, locale }: P) {
       )}
 
       {/* 4 · Closing screen: the loop again, leading to booking */}
-      <section className="bio2-close">
-        <LoopVideo className="bio2-close-video" />
-        <div className="bio2-close-shade" aria-hidden="true" />
-        <div className="bio2-close-body">
-          <p className="bio2-close-tag">( {t.nav.booking} )</p>
-          <h2 className="bio2-close-title">
-            <Stars text={closing} />
-          </h2>
-          <div className="bio2-close-actions">
-            <a className="bio2-close-cta" href={`/${locale}#booking`}>
-              [ {t.bookNow} ↗ ]
-            </a>
-            {site.contactEmail && (
-              <a className="bio2-close-mail" href={`mailto:${site.contactEmail}`}>
-                {site.contactEmail}
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
+      <BookingClose home={home} site={site} t={t} locale={locale} />
     </div>
+  )
+}
+
+// Closing screen shared by the inner pages: the loop, the booking line, a CTA and the mail.
+export function BookingClose({ home, site, t, locale }: P) {
+  const closing = home.screens?.booking || t.bookingStatement
+  return (
+    <section className="bio2-close">
+      <LoopVideo className="bio2-close-video" />
+      <div className="bio2-close-shade" aria-hidden="true" />
+      <div className="bio2-close-body">
+        <p className="bio2-close-tag">( {t.nav.booking} )</p>
+        <h2 className="bio2-close-title">
+          <Stars text={closing} />
+        </h2>
+        <div className="bio2-close-actions">
+          <a className="bio2-close-cta" href={`/${locale}#booking`}>
+            [ {t.bookNow} ↗ ]
+          </a>
+          {site.contactEmail && (
+            <a className="bio2-close-mail" href={`mailto:${site.contactEmail}`}>
+              {site.contactEmail}
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }

@@ -2838,3 +2838,46 @@ html.has-flow .screen.is-active [data-in] {
   font-size: clamp(2.6rem, min(7.4vw, 11vh), 7.6rem);
   line-height: 0.92;
 }
+
+/* career page: same system as the bio page */
+.bio2-hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.bio2-hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--c-night-rgb) / 0.25);
+}
+.bio2-list-stacked li {
+  grid-template-columns: 2.4em minmax(0, 1fr);
+  row-gap: 4px;
+}
+.bio2-list-stacked .bio2-meta {
+  grid-column: 2;
+  text-transform: none;
+  font-size: 13px;
+}
+.bio2-panel-list .bio2-sub {
+  max-width: 34ch;
+}
+.bio2-list .bio2-meta {
+  max-width: 16ch;
+  text-align: right;
+}
+.bio2-list-stacked .bio2-meta {
+  max-width: none;
+  text-align: left;
+}
+@media (min-width: 900px) {
+  .bio2-panels-compact .bio2-panel {
+    justify-content: flex-start;
+    min-height: auto;
+    padding-bottom: 72px;
+  }
+}
