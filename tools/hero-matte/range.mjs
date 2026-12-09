@@ -6,7 +6,7 @@ const require = createRequire(tools + '/package.json')
 const ort = require('onnxruntime-node'), ffmpeg = require('ffmpeg-static')
 const s = await ort.InferenceSession.create(modelPath, { graphOptimizationLevel: 'all', enableCpuMemArena: false })
 const R = 1024, p = R * R, mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225]
-const dec = spawn(ffmpeg, ['-v', 'error', '-i', input, '-vf', `trim=start_frame=${start}:end_frame=${end},scale=${R}:${R}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
+const dec = spawn(ffmpeg, ['-v', 'error', '-i', input, '-vf', `trim=start_frame=${start}:end_frame=${end},setpts=PTS-STARTPTS,scale=${R}:${R}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
 const enc = spawn(ffmpeg, ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', `${R}x${R}`, '-r', '24', '-i', '-', '-vf', `scale=${W}:${H}:flags=bicubic`, '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', output])
 enc.stderr.pipe(process.stderr); dec.stderr.pipe(process.stderr)
 let buf = Buffer.alloc(0), n = 0, t0 = Date.now(), busy = Promise.resolve()

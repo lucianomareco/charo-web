@@ -17,7 +17,7 @@ W="$HERE/.work"
 mkdir -p "$W"
 cd "$W"
 
-[ -f package.json ] || npm init -y >/dev/null
+[ -f package.json ] || echo '{"name":"hero-matte-work","private":true}' > package.json
 [ -d node_modules/onnxruntime-node ] || npm i onnxruntime-node@1.31.1 ffmpeg-static >/dev/null
 FF=$(node -e "console.log(require('$W/node_modules/ffmpeg-static'))")
 
@@ -39,7 +39,7 @@ node "$HERE/poly.mjs" "$W" gear_side.png "558,810 855,725 1035,638 1103,597 1433
 "$FF" -v error -y -i "$V" -i mask.mp4 \
   -loop 1 -framerate 24 -i gear_front.png -loop 1 -framerate 24 -i gear_side.png -i drone.mp4 \
   -loop 1 -framerate 24 -i gear_front.png -loop 1 -framerate 24 -i gear_side.png \
-  -filter_complex "[2:v]format=gray,trim=end_frame=228,setpts=N/24/TB[g1];[3:v]format=gray,trim=end_frame=384,setpts=N/24/TB[g2];[4:v]format=gray,trim=start_frame=612,setpts=N/24/TB[g3];[5:v]format=gray,trim=end_frame=294,setpts=N/24/TB[g4];[6:v]format=gray,trim=end_frame=205,setpts=N/24/TB[g5];[g1][g2][g3][g4][g5]concat=n=5:v=1:a=0,format=gray,setpts=N/24/TB[gear];[1:v]format=gray,setpts=N/24/TB[p];[p][gear]blend=all_mode=lighten,format=gray,format=yuv420p,pad=1920:540:0:0:black[m];[0:v][m]vstack=inputs=2[v]" \
+  -filter_complex "[2:v]format=gray,trim=end_frame=228,setpts=N/24/TB[g1];[3:v]format=gray,trim=end_frame=384,setpts=N/24/TB[g2];[4:v]format=gray,setpts=N/24/TB[g3];[5:v]format=gray,trim=end_frame=294,setpts=N/24/TB[g4];[6:v]format=gray,trim=end_frame=205,setpts=N/24/TB[g5];[g1][g2][g3][g4][g5]concat=n=5:v=1:a=0,format=gray,setpts=N/24/TB[gear];[1:v]format=gray,setpts=N/24/TB[p];[p][gear]blend=all_mode=lighten,format=gray,format=yuv420p,pad=1920:540:0:0:black[m];[0:v][m]vstack=inputs=2[v]" \
   -map "[v]" -map 0:a -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -profile:v high -movflags +faststart -c:a copy -shortest "$OUT"
 
 echo "Wrote $OUT. Upload it with:"

@@ -13,9 +13,10 @@ const doc = await payload.create({
   filePath: file,
   context: { disableRevalidate: true },
 })
+const home = await payload.findGlobal({ slug: 'home', depth: 0 })
 await payload.updateGlobal({
   slug: 'home',
-  data: { hero: { layeredVideo: doc.id } },
+  data: { hero: { ...home.hero, layeredVideo: doc.id } },
   context: { disableRevalidate: true },
 })
 console.log('layered video', doc.id, doc.url)
