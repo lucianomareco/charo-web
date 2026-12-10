@@ -10,6 +10,7 @@ import * as migration_20261209_160000_booking_copy from './20261209_160000_booki
 import * as migration_20261209_162045_booking_image from './20261209_162045_booking_image';
 import * as migration_20261209_200000_career_photo from './20261209_200000_career_photo';
 import * as migration_20261209_210000_hero_front from './20261209_210000_hero_front';
+import * as migration_20261209_230000_palette_violet from './20261209_230000_palette_violet';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261209_210000_hero_front.up,
     down: migration_20261209_210000_hero_front.down,
     name: '20261209_210000_hero_front',
+  },
+  {
+    up: migration_20261209_230000_palette_violet.up,
+    down: migration_20261209_230000_palette_violet.down,
+    name: '20261209_230000_palette_violet',
   },
 ];
