@@ -56,6 +56,8 @@ export const textFields: TextField[] = [
   f('shows', 'shows', 'bio', 'Lista Presentaciones (si no tiene título)', 'Shows list (if untitled)'),
   f('brands', 'brands', 'bio', 'Lista Marcas (si no tiene título)', 'Brands list (if untitled)'),
   f('readMore', 'readMore', 'bio', 'Prensa · Leer nota', 'Press · Read article'),
+  f('setPlay', 'setPlay', 'bio', 'Sets · Botón reproducir (lectores de pantalla)', 'Sets · Play button (screen readers)'),
+  f('setPrev', 'setPrev', 'bio', 'Sets · Flecha anterior (lectores de pantalla)', 'Sets · Previous arrow (screen readers)'),
   f('bookNow', 'bookNow', 'bio', 'Cierre · Botón Consultar fecha', 'Closing · Check a date button'),
   // Zodiac page
   f('zodiacTitle', 'zodiacTitle', 'zodiac', 'Título recortado (*palabra* en fina)', 'Cut-out title (*word* in light)'),

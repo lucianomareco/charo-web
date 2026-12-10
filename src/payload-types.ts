@@ -434,6 +434,17 @@ export interface Home {
   };
   music?: {
     heading?: string | null;
+    /**
+     * Paste the YouTube or SoundCloud link of each set. Cover and title come from the link; a title typed here replaces it. Drag to reorder.
+     */
+    sets?:
+      | {
+          url: string;
+          title?: string | null;
+          place?: string | null;
+          id?: string | null;
+        }[]
+      | null;
     youtubeUrl?: string | null;
     soundcloudUrl?: string | null;
   };
@@ -616,6 +627,8 @@ export interface Site {
     shows?: string | null;
     brands?: string | null;
     readMore?: string | null;
+    setPlay?: string | null;
+    setPrev?: string | null;
     bookNow?: string | null;
     zodiacTitle?: string | null;
     editions?: string | null;
@@ -685,6 +698,14 @@ export interface HomeSelect<T extends boolean = true> {
     | T
     | {
         heading?: T;
+        sets?:
+          | T
+          | {
+              url?: T;
+              title?: T;
+              place?: T;
+              id?: T;
+            };
         youtubeUrl?: T;
         soundcloudUrl?: T;
       };
@@ -854,6 +875,8 @@ export interface SiteSelect<T extends boolean = true> {
         shows?: T;
         brands?: T;
         readMore?: T;
+        setPlay?: T;
+        setPrev?: T;
         bookNow?: T;
         zodiacTitle?: T;
         editions?: T;

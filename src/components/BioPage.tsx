@@ -3,9 +3,10 @@
 // (text, photo, numbers, numbered lists), the career lists, press cards on dark, and a closing
 // video screen that leads to booking. Mobile first: one column, two on desktop.
 import type { Home, Site } from '@/payload-types'
-import { YouTube } from '@/components/YouTube'
+import { SetsGallery } from '@/components/SetsGallery'
+import { resolveSets } from '@/lib/sets'
 import { SocialIcon } from '@/components/SocialIcon'
-import { paragraphs, youtubeId } from '@/lib/content'
+import { paragraphs } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { Pic, socialIcons, socialsOf, Stars } from './sections'
 import { BioHeroVideo } from './BioHeroVideo'
@@ -99,12 +100,15 @@ export function LoopVideo({ className, eager }: { className: string; eager?: boo
   )
 }
 
-export function BioPage({ home, site, t, locale }: P) {
+export async function BioPage({ home, site, t, locale }: P) {
   const { hero, bio, lineup, music, press, screens } = home
   const paras = paragraphs(bio?.body)
   const stats = bio?.stats || []
   const artists = lineup?.artists || []
-  const ytId = youtubeId(music?.youtubeUrl)
+  // Older content had a single YouTube link; it shows as the first set until sets are added.
+  const sets = await resolveSets(
+    music?.sets?.length ? music.sets : music?.youtubeUrl ? [{ id: 'yt', url: music.youtubeUrl }] : [],
+  )
   const socials = socialsOf(site)
   // The home already says who she is and how she sounds; this page has its own title.
   const statement = t.bioTitle
@@ -204,24 +208,11 @@ export function BioPage({ home, site, t, locale }: P) {
             </article>
           )}
 
-          {(ytId || music?.soundcloudUrl) && (
+          {!!sets.length && (
             <article className="bio2-panel bio2-panel-music" id="music">
               <Squares />
               <h2 className="bio2-label">{music?.heading || t.listen}</h2>
-              {ytId && (
-                <div className="bio2-embed" data-reveal>
-                  <YouTube id={ytId} title={`CHARO · ${music?.heading || 'Set'}`} />
-                </div>
-              )}
-              {music?.soundcloudUrl && (
-                <iframe
-                  className="bio2-sc"
-                  title="SoundCloud"
-                  loading="lazy"
-                  allow="autoplay"
-                  src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(music.soundcloudUrl)}&color=%23ff0063&hide_related=true&show_comments=false&visual=true`}
-                />
-              )}
+              <SetsGallery sets={sets} labels={{ play: t.setPlay, prev: t.setPrev, next: t.next }} />
               <div className="bio2-platforms">
                 {socials
                   .filter(([k]) => k !== 'instagram')

@@ -12,6 +12,7 @@ import * as migration_20261209_200000_career_photo from './20261209_200000_caree
 import * as migration_20261209_210000_hero_front from './20261209_210000_hero_front';
 import * as migration_20261209_230000_palette_violet from './20261209_230000_palette_violet';
 import * as migration_20261210_120000_site_texts from './20261210_120000_site_texts';
+import * as migration_20261210_200000_music_sets from './20261210_200000_music_sets';
 
 export const migrations = [
   {
@@ -83,5 +84,10 @@ export const migrations = [
     up: migration_20261210_120000_site_texts.up,
     down: migration_20261210_120000_site_texts.down,
     name: '20261210_120000_site_texts',
+  },
+  {
+    up: migration_20261210_200000_music_sets.up,
+    down: migration_20261210_200000_music_sets.down,
+    name: '20261210_200000_music_sets',
   },
 ];

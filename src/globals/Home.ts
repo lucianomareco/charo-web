@@ -207,15 +207,52 @@ export const Home: GlobalConfig = {
           fields: [
             heading('Escuchá', 'Listen'),
             {
-              name: 'youtubeUrl',
-              label: L('Set de YouTube (link)', 'YouTube set (link)'),
-              type: 'text',
+              name: 'sets',
+              label: L('Sets (galería deslizable)', 'Sets (sliding gallery)'),
+              labels: { singular: L('Set', 'Set'), plural: L('Sets', 'Sets') },
+              admin: {
+                description: L(
+                  'Pegá el link de YouTube o SoundCloud de cada set. La portada y el título se toman solos; si escribís un título, se usa el tuyo. Arrastrá para cambiar el orden.',
+                  'Paste the YouTube or SoundCloud link of each set. Cover and title come from the link; a title typed here replaces it. Drag to reorder.',
+                ),
+                initCollapsed: true,
+                components: { RowLabel: '/components/admin/SetRowLabel#SetRowLabel' },
+              },
+              type: 'array',
+              fields: [
+                {
+                  name: 'url',
+                  label: L('Link de YouTube o SoundCloud', 'YouTube or SoundCloud link'),
+                  type: 'text',
+                  required: true,
+                  validate: (v: string | null | undefined) =>
+                    !v || /youtu\.?be|soundcloud\.com|on\.soundcloud/.test(v)
+                      ? true
+                      : 'Tiene que ser un link de YouTube o SoundCloud',
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'title',
+                      label: L('Título (opcional)', 'Title (optional)'),
+                      type: 'text',
+                      localized: true,
+                    },
+                    {
+                      name: 'place',
+                      label: L('Lugar o fecha (opcional)', 'Place or date (optional)'),
+                      type: 'text',
+                      localized: true,
+                      admin: { placeholder: 'Esperanza · Los Cabos 2025' },
+                    },
+                  ],
+                },
+              ],
             },
-            {
-              name: 'soundcloudUrl',
-              label: L('Track o set de SoundCloud (link)', 'SoundCloud track or set (link)'),
-              type: 'text',
-            },
+            // Replaced by the sets gallery; kept so old data stays readable.
+            { name: 'youtubeUrl', type: 'text', admin: { hidden: true } },
+            { name: 'soundcloudUrl', type: 'text', admin: { hidden: true } },
           ],
         },
         {
