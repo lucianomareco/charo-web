@@ -362,7 +362,11 @@ export function Motion() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger, SplitText)
     const cleanups: (() => void)[] = []
-    setupCurtain(curtainRef.current, cleanups, (href) => router.push(href))
+    setupCurtain(curtainRef.current, cleanups, (href) => {
+      // A page change without reload: the new page starts at the top (see start()).
+      ;(window as unknown as { __charoNavTop?: boolean }).__charoNavTop = true
+      router.push(href)
+    })
     setupCursor(cursorRef.current, cleanups)
     setupLenis(cleanups)
     let started = false
@@ -375,7 +379,10 @@ export function Motion() {
       ScrollTrigger.refresh()
       // Arriving with a #hash (e.g. /es#booking from a detail page).
       const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null
+      const w = window as unknown as { __charoNavTop?: boolean }
       if (target) requestAnimationFrame(() => jumpTo(flowTop(target)))
+      else if (w.__charoNavTop) requestAnimationFrame(() => jumpTo(0))
+      w.__charoNavTop = false
     }
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start)
     return () => {

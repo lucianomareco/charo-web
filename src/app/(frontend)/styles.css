@@ -326,133 +326,160 @@ a {
 .is-open .burger span:nth-of-type(1) { top: 17px; transform: rotate(45deg); }
 .is-open .burger span:nth-of-type(2) { top: 17px; transform: rotate(-45deg); }
 
-@media (max-width: 860px) {
-  .burger {
-    display: block;
-  }
-  .nav {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1.6rem;
-    background: var(--bg);
-    pointer-events: none;
-    /* Opened and closed by GSAP in Header (curtain + links through masks). */
-    visibility: hidden;
-    clip-path: inset(0% 0% 100% 0%);
-  }
-  .nav a {
-    display: block;
-    overflow: hidden;
-    padding-block: 0.06em;
-  }
-  .nav-inner {
-    display: block;
-  }
-  .nav a {
-    font-family: var(--font-display);
-    font-size: 2.2rem;
-    letter-spacing: 0.04em;
-    text-transform: none;
-  }
-  .is-open .nav {
-    pointer-events: auto;
-  }
-}
-
-/* Mobile header: floating pill with "Menu" on the left and Booking on the right. */
-.burger-label,
-.pill-cta,
+/* Phone-menu extras, hidden on desktop. */
+.nav-home,
+.nav-foot,
 .hero-mobile {
   display: none;
 }
 
+/* Mobile header: a full-width bar (logo left, sound and a square menu button
+   right) and a violet dotted panel that wipes in from the right with big
+   numbered links. */
 @media (max-width: 860px) {
   .site-header,
   .site-header.is-scrolled {
-    inset: 14px 14px auto;
-    padding: 8px 8px 8px 20px;
-    border-radius: 999px;
-    background: rgb(var(--c-night-rgb) / 0.92);
-    /* No backdrop-filter: it would trap the fixed menu overlay inside the pill. */
+    inset: 0 0 auto;
+    padding: 12px 16px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    background: transparent;
+    /* No backdrop-filter: it would trap the fixed menu panel inside the bar. */
     backdrop-filter: none;
   }
-  .site-header.is-open {
-    background: transparent;
+  /* No solid bar: a soft dark shade behind it, fading to transparent, so the
+     white logo and buttons read on any background. Hidden while the menu is open. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -48px;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(var(--c-night-rgb) / 0.95), rgb(var(--c-night-rgb) / 0.7) 50%, transparent);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .site-header.is-open::before {
+    opacity: 0;
   }
   .brand {
-    display: none;
+    position: relative;
+    z-index: 2;
+  }
+  .brand img {
+    height: 26px;
   }
   .header-actions {
-    flex: 1;
-    justify-content: space-between;
+    gap: 6px;
   }
   .lang {
     display: none;
   }
-  /* Phone pill: menu on the left, then sound and booking together on the right. */
   .sound-btn {
-    order: 2;
-    margin-left: auto;
     width: 42px;
     height: 42px;
   }
-  .pill-cta {
-    order: 3;
-  }
+  /* Square button, two lines that cross into an X. */
   .burger {
-    order: 1;
-  }
-  .is-open .lang {
     display: block;
-    position: fixed;
-    left: 50%;
-    bottom: calc(40px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    font-size: 0.85rem;
-  }
-  .burger {
-    display: flex;
-    align-items: center;
-    width: auto;
+    width: 42px;
     height: 42px;
-    padding-left: 46px;
-    color: var(--ink);
+    border: 1px solid rgb(var(--c-paper-rgb) / 0.35);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .is-open .burger {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
   }
   .burger span {
-    left: 0;
-    right: auto;
-    width: 32px;
-    height: 2px;
+    left: 11px;
+    right: 11px;
+    height: 1.5px;
   }
-  .burger span:nth-of-type(2) {
-    width: 22px;
-  }
-  .is-open .burger span:nth-of-type(2) {
-    width: 32px;
-  }
-  .burger-label {
-    display: block;
-    font-style: normal;
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-  }
-  .pill-cta {
-    display: inline-flex;
-    align-items: center;
-    height: 42px;
-    padding: 0 20px;
-    border-radius: 999px;
-    background: rgb(var(--c-paper-rgb) / 0.12);
-    font-size: 0.95rem;
-    font-weight: 500;
-  }
-  .is-open .pill-cta {
+  .burger span:nth-of-type(1) { top: 16px; }
+  .burger span:nth-of-type(2) { top: 24px; left: 17px; }
+  .is-open .burger span:nth-of-type(1),
+  .is-open .burger span:nth-of-type(2) { top: 20px; left: 11px; }
+  .is-open .burger span { background: var(--c-night); }
+
+  .nav {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 96px 16px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle, rgb(var(--c-night-rgb) / 0.8) 1px, transparent 1.5px) 0 0 / 4px 4px,
+      var(--c-primary);
+    counter-reset: nav;
+    pointer-events: none;
+    /* Opened and closed by GSAP in Header. */
     visibility: hidden;
+    clip-path: inset(0% 0% 0% 100%);
+  }
+  .is-open .nav {
+    pointer-events: auto;
+  }
+  .nav > a {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid rgb(var(--c-paper-rgb) / 0.18);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 10vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    opacity: 1;
+    counter-increment: nav;
+  }
+  .nav > a::before {
+    content: counter(nav, decimal-leading-zero);
+    font-family: var(--font-body, inherit);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+  .nav > a[aria-current='page'] {
+    color: var(--c-accent);
+  }
+  .nav-home {
+    display: flex;
+  }
+  .nav-inner {
+    display: block;
+  }
+  .nav-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgb(var(--c-paper-rgb) / 0.18);
+  }
+  .nav-socials {
+    display: flex;
+    gap: 16px;
+  }
+  .nav-socials a {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+  }
+  .nav-socials svg {
+    width: 20px;
+    height: 20px;
+  }
+  .nav-lang {
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+  .nav-lang span:not(.on) {
+    opacity: 0.5;
   }
 }
 
@@ -3207,6 +3234,39 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   position: absolute;
   inset: 0;
   background: rgb(var(--c-night-rgb) / 0.25);
+}
+/* Zodiac page (ZodiacPage.tsx): bio layout; title in sentence case, photos full width and landscape. */
+.zodiac2-knockout {
+  text-transform: none;
+}
+.zodiac2-cta {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.zodiac2-photos {
+  display: grid;
+  gap: 2px;
+  background: var(--c-night);
+}
+.zodiac2-photo {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.zodiac2-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Portrait photos cropped to landscape: keep the face (upper part) in frame. */
+  object-position: 50% 22%;
+}
+@media (min-width: 900px) {
+  .zodiac2-photo {
+    aspect-ratio: 16 / 9;
+  }
+  .zodiac2-photo img {
+    object-position: 50% 16%;
+  }
 }
 .bio2-list-stacked li {
   grid-template-columns: 2.4em minmax(0, 1fr);

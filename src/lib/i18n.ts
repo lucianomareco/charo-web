@@ -48,6 +48,7 @@ export const ui = {
     readMore: 'Leer nota',
     rights: 'Todos los derechos reservados',
     menu: 'Menú',
+    home: 'Inicio',
     close: 'Cerrar',
   },
   en: {
@@ -92,6 +93,7 @@ export const ui = {
     readMore: 'Read article',
     rights: 'All rights reserved',
     menu: 'Menu',
+    home: 'Home',
     close: 'Close',
   },
 } satisfies Record<Locale, unknown>

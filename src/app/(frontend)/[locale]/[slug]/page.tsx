@@ -1,22 +1,21 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Motion } from '@/components/Motion'
 import { PhotoStack } from '@/components/PhotoStack'
 import { Reveal } from '@/components/Reveal'
 import { BioPage } from '@/components/BioPage'
-import { CareerPage } from '@/components/CareerPage'
+import { ZodiacPage } from '@/components/ZodiacPage'
 import {
   footerLinks,
   navLinks,
   Pic,
-  ProductionSection,
   socialIcons,
   socialsOf,
 } from '@/components/sections'
 import { getContent, media } from '@/lib/content'
 import { isLocale, locales, ui } from '@/lib/i18n'
-import { keyFromSlug, pageHref, pageKeys, slugOf, type PageKey } from '@/lib/pages'
+import { careerHref, keyFromSlug, oldCareerSlugs, pageHref, pageKeys, slugOf, type PageKey } from '@/lib/pages'
 
 export const revalidate = 3600
 
@@ -36,6 +35,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function DetailPage({ params }: Params) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
+  // The career page now lives inside the bio.
+  if (slug === oldCareerSlugs[locale]) permanentRedirect(careerHref(locale))
   const key = keyFromSlug(locale, slug)
   if (!key) notFound()
   const t = ui[locale]
@@ -76,20 +77,20 @@ export default async function DetailPage({ params }: Params) {
         links={navLinks(locale, t, false)}
         altHref={pageHref(other, key)}
         bookingHref={`/${locale}#booking`}
+        socials={socials}
       />
       <Motion />
       <Reveal />
 
       <main className={`detail detail-${key}`}>
-        {key !== 'bio' && key !== 'career' && (
+        {key !== 'bio' && key !== 'zodiac' && (
           <a className="detail-back" href={`/${locale}`}>
             <span aria-hidden>←</span> {t.back}
           </a>
         )}
 
         {key === 'bio' && <BioPage {...p} locale={locale} />}
-        {key === 'career' && <CareerPage {...p} locale={locale} />}
-        {key === 'zodiac' && <ProductionSection {...p} />}
+        {key === 'zodiac' && <ZodiacPage {...p} locale={locale} />}
 
         <nav className="detail-next" aria-label={t.next}>
           <a className="detail-next-link" href={pageHref(locale, next)}>

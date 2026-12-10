@@ -10,7 +10,7 @@ import { Splash } from '@/components/Splash'
 import { footerLinks, navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
 import { getContent, media } from '@/lib/content'
 import { isLocale, ui } from '@/lib/i18n'
-import { pageHref } from '@/lib/pages'
+import { careerHref as careerLink, pageHref } from '@/lib/pages'
 
 export const revalidate = 3600
 
@@ -49,7 +49,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       max: 4,
     },
   ].filter((l) => l.items.length)
-  const careerHref = pageHref(locale, 'career')
+  const careerHref = careerLink(locale)
   const zodiacHref = pageHref(locale, 'zodiac')
   const editions = (production?.editions || []).filter((e) => media(e.image))
   const listenImage = screens?.sceneImage
@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           />
         </>
       )}
-      <Header locale={locale} t={t} logoUrl={logoUrl} links={links} altHref={`/${locale === 'es' ? 'en' : 'es'}`} bookingHref="#booking" />
+      <Header locale={locale} t={t} logoUrl={logoUrl} links={links} altHref={`/${locale === 'es' ? 'en' : 'es'}`} bookingHref="#booking" socials={socials} />
       <Motion />
       <Reveal />
 

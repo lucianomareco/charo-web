@@ -1,6 +1,6 @@
 // The bio page, laid out after productionportugal.com/about-us: a full-screen
 // looping video with the statement cut out of a white band, then white panels
-// (text, photo, numbers, numbered lists), press cards on dark, and a closing
+// (text, photo, numbers, numbered lists), the career lists, press cards on dark, and a closing
 // video screen that leads to booking. Mobile first: one column, two on desktop.
 import type { Home, Site } from '@/payload-types'
 import { YouTube } from '@/components/YouTube'
@@ -9,6 +9,7 @@ import { paragraphs, youtubeId } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { Pic, socialIcons, socialsOf, Stars } from './sections'
 import { BioHeroVideo } from './BioHeroVideo'
+import { CAREER_ANCHOR } from '@/lib/pages'
 
 const VIDEO = '/media/bio-loop.mp4'
 const POSTER = '/media/bio-loop.jpg'
@@ -16,6 +17,62 @@ const POSTER = '/media/bio-loop.jpg'
 type P = { home: Home; site: Site; t: UI; locale: Locale }
 
 const pad = (n: number) => String(n).padStart(2, '0')
+
+type Item = { id?: string | null; name: string; meta?: string | null }
+
+function ListPanel({
+  label,
+  body,
+  items,
+  stacked,
+}: {
+  label: string
+  body?: string | null
+  items: Item[]
+  stacked?: boolean
+}) {
+  if (!items.length) return null
+  return (
+    <article className="bio2-panel bio2-panel-list">
+      <Squares />
+      <h2 className="bio2-label">
+        {label} ({pad(items.length)})
+      </h2>
+      {paragraphs(body).map((p, i) => (
+        <p key={i} className="bio2-sub">
+          {p}
+        </p>
+      ))}
+      <ol className={`bio2-list${stacked ? ' bio2-list-stacked' : ''}`}>
+        {items.map((v, i) => (
+          <li key={v.id || i}>
+            <span className="bio2-n">{pad(i + 1)}</span>
+            <span className="bio2-name">{v.name}</span>
+            {v.meta && <span className="bio2-meta">{v.meta}</span>}
+          </li>
+        ))}
+      </ol>
+    </article>
+  )
+}
+
+// Career (it used to be its own page): residencies, hotels, shows and brands as numbered lists.
+function CareerPanels({ home, t }: Pick<P, 'home' | 't'>) {
+  const { residencies, career } = home
+  const venues = (residencies?.venues || []).map((v) => ({ id: v.id, name: v.name, meta: v.place }))
+  const hotels = (career?.hotels || []).map((v) => ({ id: v.id, name: v.name, meta: v.place }))
+  const shows = (career?.shows || []).map((v) => ({ id: v.id, name: v.name, meta: v.place }))
+  const brands = (career?.brands || []).map((b) => ({ id: b.id, name: b.name, meta: b.detail }))
+  if (!venues.length && !hotels.length && !shows.length && !brands.length) return null
+  return (
+    <div className="bio2-panels bio2-panels-compact bio2-career" id={CAREER_ANCHOR} aria-label={t.nav.career}>
+      <ListPanel label={residencies?.heading || t.counts.residencies} body={residencies?.body} items={venues} />
+      <ListPanel label={career?.hotelsHeading || t.hotels} body={career?.hotelsBody} items={hotels} />
+      <ListPanel label={career?.heading || t.shows} items={shows} />
+      <ListPanel label={career?.brandsHeading || t.brands} items={brands} stacked />
+    </div>
+  )
+}
 
 export function Squares() {
   return (
@@ -178,6 +235,8 @@ export function BioPage({ home, site, t, locale }: P) {
           )}
         </div>
       </div>
+
+      <CareerPanels home={home} t={t} />
 
       {/* 3 · Press on dark, cards that slide sideways on the phone */}
       {!!press?.items?.length && (
