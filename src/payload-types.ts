@@ -391,6 +391,9 @@ export interface Home {
     listen?: string | null;
     zodiac?: string | null;
     zodiacImage?: (number | null) | Media;
+    /**
+     * Wrap the light-weight word in *asterisks*.
+     */
     booking?: string | null;
     /**
      * If empty, the hero video is used.
@@ -570,6 +573,57 @@ export interface Site {
      * Pick with the swatch or type the hex. Empty uses Pink night.
      */
     accent?: string | null;
+  };
+  /**
+   * Buttons, menu and labels, per language (switch the language at the top right). The long texts of each section are in Home page. An empty field uses the original text.
+   */
+  texts?: {
+    navBio?: string | null;
+    navZodiac?: string | null;
+    navGallery?: string | null;
+    navBooking?: string | null;
+    home?: string | null;
+    menu?: string | null;
+    close?: string | null;
+    musicOn?: string | null;
+    musicOff?: string | null;
+    introTap?: string | null;
+    introSkip?: string | null;
+    scroll?: string | null;
+    bioLead?: string | null;
+    followHer?: string | null;
+    platformInstagram?: string | null;
+    platformYoutube?: string | null;
+    platformSoundcloud?: string | null;
+    platformSpotify?: string | null;
+    fullBio?: string | null;
+    screenBio?: string | null;
+    trusted?: string | null;
+    countsResidencies?: string | null;
+    countsHotels?: string | null;
+    countsBrands?: string | null;
+    countsShows?: string | null;
+    seeMore?: string | null;
+    more?: string | null;
+    careerCta?: string | null;
+    cardsZodiac?: string | null;
+    zodiacCta?: string | null;
+    screenBooking?: string | null;
+    bioTitle?: string | null;
+    listen?: string | null;
+    navCareer?: string | null;
+    hotels?: string | null;
+    shows?: string | null;
+    brands?: string | null;
+    readMore?: string | null;
+    bookNow?: string | null;
+    zodiacTitle?: string | null;
+    editions?: string | null;
+    followZodiac?: string | null;
+    back?: string | null;
+    backShort?: string | null;
+    next?: string | null;
+    rights?: string | null;
   };
   seo?: {
     title?: string | null;
@@ -758,6 +812,56 @@ export interface SiteSelect<T extends boolean = true> {
         primary?: T;
         deep?: T;
         accent?: T;
+      };
+  texts?:
+    | T
+    | {
+        navBio?: T;
+        navZodiac?: T;
+        navGallery?: T;
+        navBooking?: T;
+        home?: T;
+        menu?: T;
+        close?: T;
+        musicOn?: T;
+        musicOff?: T;
+        introTap?: T;
+        introSkip?: T;
+        scroll?: T;
+        bioLead?: T;
+        followHer?: T;
+        platformInstagram?: T;
+        platformYoutube?: T;
+        platformSoundcloud?: T;
+        platformSpotify?: T;
+        fullBio?: T;
+        screenBio?: T;
+        trusted?: T;
+        countsResidencies?: T;
+        countsHotels?: T;
+        countsBrands?: T;
+        countsShows?: T;
+        seeMore?: T;
+        more?: T;
+        careerCta?: T;
+        cardsZodiac?: T;
+        zodiacCta?: T;
+        screenBooking?: T;
+        bioTitle?: T;
+        listen?: T;
+        navCareer?: T;
+        hotels?: T;
+        shows?: T;
+        brands?: T;
+        readMore?: T;
+        bookNow?: T;
+        zodiacTitle?: T;
+        editions?: T;
+        followZodiac?: T;
+        back?: T;
+        backShort?: T;
+        next?: T;
+        rights?: T;
       };
   seo?:
     | T

@@ -47,7 +47,7 @@ export function ZodiacPage({ home, site, t, locale }: P) {
             <span>[ {production?.heading || t.nav.zodiac} ]</span>
           </div>
           <h1 className="bio2-knockout zodiac2-knockout">
-            <Stars text={`The Zodiac *Ritual*.`} />
+            <Stars text={t.zodiacTitle} />
           </h1>
         </section>
 

@@ -1,6 +1,7 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 import { revalidateSite } from './revalidate'
 import { isHex } from '../lib/palette'
+import { textFields, textGroups } from '../lib/texts'
 
 const L = (es: string, en: string) => ({ es, en })
 
@@ -80,6 +81,30 @@ export const Site: GlobalConfig = {
           },
         })),
       ],
+    },
+    {
+      name: 'texts',
+      label: L('Textos del sitio', 'Site texts'),
+      type: 'group',
+      admin: {
+        description: L(
+          'Botones, menú y etiquetas, en cada idioma (cambiá el idioma arriba a la derecha). Los textos largos de cada sección están en Página principal. Si dejás un campo vacío se usa el texto original.',
+          'Buttons, menu and labels, per language (switch the language at the top right). The long texts of each section are in Home page. An empty field uses the original text.',
+        ),
+      },
+      fields: (Object.keys(textGroups) as (keyof typeof textGroups)[]).map((group) => ({
+        type: 'collapsible' as const,
+        label: textGroups[group],
+        admin: { initCollapsed: true },
+        fields: textFields
+          .filter((f) => f.group === group)
+          .map(
+            (f): Field =>
+              f.long
+                ? { name: f.name, label: f.label, type: 'textarea', localized: true }
+                : { name: f.name, label: f.label, type: 'text', localized: true },
+          ),
+      })),
     },
     {
       name: 'seo',

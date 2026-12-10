@@ -8,6 +8,7 @@ import { Reveal } from '@/components/Reveal'
 import { SocialIcon } from '@/components/SocialIcon'
 import { Splash } from '@/components/Splash'
 import { footerLinks, navLinks, Pic, socialIcons, socialsOf, Stars } from '@/components/sections'
+import { withTexts } from '@/lib/texts'
 import { getContent, media } from '@/lib/content'
 import { isLocale, ui } from '@/lib/i18n'
 import { careerHref as careerLink, pageHref } from '@/lib/pages'
@@ -25,8 +26,9 @@ const COVER_SIZES = '(orientation: portrait) 150vh, 100vw'
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const t = ui[locale]
   const { home, site } = await getContent(locale)
+  // Built-in labels, with the ones edited in the admin on top.
+  const t = withTexts(ui[locale], site.texts)
   const { hero, bio, residencies, career, lineup, contact, screens, production } = home
 
   const socials = socialsOf(site)

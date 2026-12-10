@@ -104,7 +104,13 @@ export const Home: GlobalConfig = {
               admin: { hidden: true },
             },
             // The booking screen now shows only the word; the old line stays stored.
-            { name: 'booking', type: 'textarea', localized: true, admin: { hidden: true } },
+            {
+              name: 'booking',
+              label: L('Cierre de Bio y Zodiac · Frase de booking', 'Bio and Zodiac closing · Booking line'),
+              type: 'textarea',
+              localized: true,
+              admin: { description: L('Poné entre *asteriscos* la palabra en tipografía fina.', 'Wrap the light-weight word in *asterisks*.') },
+            },
             {
               name: 'bookingImage',
               label: L('Foto de fondo · Booking', 'Background photo · Booking'),

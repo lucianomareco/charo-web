@@ -13,6 +13,7 @@ import {
   socialIcons,
   socialsOf,
 } from '@/components/sections'
+import { withTexts } from '@/lib/texts'
 import { getContent, media } from '@/lib/content'
 import { isLocale, locales, ui } from '@/lib/i18n'
 import { careerHref, keyFromSlug, oldCareerSlugs, pageHref, pageKeys, slugOf, type PageKey } from '@/lib/pages'
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!isLocale(locale)) return {}
   const key = keyFromSlug(locale, slug)
   if (!key) return {}
-  return { title: `${ui[locale].nav[key]} · CHARO` }
+  const { site } = await getContent(locale)
+  return { title: `${withTexts(ui[locale], site.texts).nav[key]} · CHARO` }
 }
 
 // Detail pages reached from the home screens (and the menu).
@@ -39,8 +41,9 @@ export default async function DetailPage({ params }: Params) {
   if (slug === oldCareerSlugs[locale]) permanentRedirect(careerHref(locale))
   const key = keyFromSlug(locale, slug)
   if (!key) notFound()
-  const t = ui[locale]
   const { home, site } = await getContent(locale)
+  // Built-in labels, with the ones edited in the admin on top.
+  const t = withTexts(ui[locale], site.texts)
   const p = { home, site, t }
   const other = locale === 'es' ? 'en' : 'es'
   const next: PageKey = pageKeys[(pageKeys.indexOf(key) + 1) % pageKeys.length]
