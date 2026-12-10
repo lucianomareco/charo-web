@@ -149,42 +149,84 @@ function setupStage(cleanups: (() => void)[]) {
       arrive()
       return null
     }
-    // Booking, the last screen, mirrors screen 2: it holds still once it fills
-    // the view while the word rises and the text slides in from the left with
-    // the scroll, then stays; scrolling back up plays it out the same way
-    // before the screen moves on.
+    // Booking, the last screen: the word rises with the scroll while the
+    // screen comes into view (from its first pixels to filling the view),
+    // then the screen holds still while the text slides in from the left, and
+    // stays; scrolling back up plays it all out the same way.
     if (scrubbed) {
       const blocks = s.querySelectorAll('.screen-body > *')
       const chars = word ? SplitText.create(word, { type: 'chars' }) : null
       if (chars) splits.push(chars)
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: s, start: 'top top', end: '+=140%', pin: true, scrub: 0.6 },
+        scrollTrigger: { trigger: s, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 },
       })
-      if (chars) tl.from(chars.chars, { yPercent: 70, autoAlpha: 0, filter: 'blur(14px)', ease: 'power2.out', stagger: 0.08, duration: 0.8 }, 0)
-      tl.from(blocks, { xPercent: -30, autoAlpha: 0, ease: 'power2.out', stagger: 0.12, duration: 0.8 }, 0.35)
+      tl.from(blocks, { xPercent: -30, autoAlpha: 0, ease: 'power2.out', stagger: 0.12, duration: 0.8 }, 0)
       // The last stretch of the hold keeps everything still.
-      tl.to({}, { duration: 0.6 })
+      tl.to({}, { duration: 0.5 })
+      const rise = chars
+        ? gsap.from(chars.chars, {
+            yPercent: 70,
+            autoAlpha: 0,
+            filter: 'blur(14px)',
+            ease: 'power2.out',
+            stagger: 0.08,
+            scrollTrigger: { trigger: s, start: 'top 90%', end: 'top top', scrub: 0.6 },
+          })
+        : null
       cleanups.push(() => {
         tl.scrollTrigger?.kill()
         tl.kill()
+        rise?.scrollTrigger?.kill()
+        rise?.kill()
         gsap.set(blocks, { clearProps: 'all' })
       })
       return null
     }
-    // Screen 2 follows the scroll. Going down, the screen holds still for a
-    // while and its three blocks slide out left with the scroll before it moves on; going
+    // Screen 2 follows the scroll. Going down, as soon as it fills the view its
+    // three blocks slide out left with the scroll (no still stretch), then it moves on; going
     // back up they return the same way. Scrolling up past its start, the content
     // plays out, and plays in again on the way back down.
     if (s.classList.contains('screen-charo')) {
       const blocks = s.querySelectorAll('.charo-top, .charo-platforms, .charo-bottom')
-      const out = gsap.timeline({
-        scrollTrigger: { trigger: s, start: 'bottom bottom', end: '+=180%', pin: true, scrub: 0.6 },
+      const exit = gsap.to(blocks, { xPercent: -30, autoAlpha: 0, ease: 'none', stagger: 0.1, duration: 1, paused: true })
+      // Going down the exit follows the scroll while the screen is pinned.
+      // Coming back up, the text comes back in with the scroll from the moment
+      // the screen starts to show again (while the next screen slides off it),
+      // so it is fully back by the time the screen fills the view.
+      let returning = false
+      const pin = ScrollTrigger.create({
+        trigger: s,
+        start: 'bottom bottom',
+        end: '+=70%',
+        pin: true,
+        onUpdate: (self) => {
+          if (returning && self.direction === 1) returning = false
+          if (!returning) gsap.to(exit, { progress: self.progress, duration: 0.6, ease: 'power3.out', overwrite: true })
+        },
+        onLeaveBack: () => {
+          returning = false
+        },
       })
-      // The first stretch of the hold keeps the text still, then it slides out.
-      out.to(blocks, { xPercent: -30, autoAlpha: 0, ease: 'power2.in', stagger: 0.15, duration: 1 }, 1.2)
+      const after = s.closest('.stack-pair')?.nextElementSibling || s.nextElementSibling
+      // 0 when the next screen's top is at the bottom of the view (screen 2 fully
+      // seen), 1 when it reaches the top (screen 2 gone).
+      const gone = after
+        ? ScrollTrigger.create({
+            trigger: after,
+            start: 'top bottom',
+            end: 'top top',
+            onLeave: () => {
+              returning = true
+            },
+            onUpdate: (self) => {
+              if (returning) gsap.to(exit, { progress: self.progress, duration: 0.6, ease: 'power3.out', overwrite: true })
+            },
+          })
+        : null
       cleanups.push(() => {
-        out.scrollTrigger?.kill()
-        out.kill()
+        pin.kill()
+        gone?.kill()
+        exit.kill()
         gsap.set(blocks, { clearProps: 'all' })
       })
       return ScrollTrigger.create({
