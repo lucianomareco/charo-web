@@ -39,6 +39,12 @@ function flowTop(el: HTMLElement) {
   return y
 }
 
+// Where a #hash link lands. Booking is the last screen and its text arrives
+// with the scroll, so it goes to the very bottom, where everything is shown.
+function hashTop(target: HTMLElement) {
+  return target.id === 'booking' ? document.documentElement.scrollHeight : flowTop(target)
+}
+
 function jumpTo(y: number) {
   if (window.lenis) {
     // The page may have just grown: let Lenis re-measure its scroll limit.
@@ -194,14 +200,19 @@ function setupStage(cleanups: (() => void)[]) {
       // the screen starts to show again (while the next screen slides off it),
       // so it is fully back by the time the screen fills the view.
       let returning = false
+      // Desktop: a short still stretch (first 40% of a longer pin) before the
+      // text starts to leave. Phones: no still stretch.
+      const desktop = window.matchMedia('(min-width: 768px)').matches
+      const hold = desktop ? 0.4 : 0
       const pin = ScrollTrigger.create({
         trigger: s,
         start: 'bottom bottom',
-        end: '+=70%',
+        end: desktop ? '+=120%' : '+=70%',
         pin: true,
         onUpdate: (self) => {
           if (returning && self.direction === 1) returning = false
-          if (!returning) gsap.to(exit, { progress: self.progress, duration: 0.6, ease: 'power3.out', overwrite: true })
+          const progress = Math.max(0, (self.progress - hold) / (1 - hold))
+          if (!returning) gsap.to(exit, { progress, duration: 0.6, ease: 'power3.out', overwrite: true })
         },
         onLeaveBack: () => {
           returning = false
@@ -345,9 +356,9 @@ function setupCurtain(curtain: HTMLDivElement | null, cleanups: (() => void)[], 
       const target = document.getElementById(href.slice(1))
       if (!target) return
       e.preventDefault()
-      if (reducedMotion()) return jumpTo(flowTop(target))
+      if (reducedMotion()) return jumpTo(hashTop(target))
       cover(() => {
-        jumpTo(flowTop(target))
+        jumpTo(hashTop(target))
         history.replaceState(null, '', href)
         curtain.classList.remove('is-leaving')
         curtain.classList.add('is-covered')
@@ -422,7 +433,7 @@ export function Motion() {
       // Arriving with a #hash (e.g. /es#booking from a detail page).
       const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null
       const w = window as unknown as { __charoNavTop?: boolean }
-      if (target) requestAnimationFrame(() => jumpTo(flowTop(target)))
+      if (target) requestAnimationFrame(() => jumpTo(hashTop(target)))
       else if (w.__charoNavTop) requestAnimationFrame(() => jumpTo(0))
       w.__charoNavTop = false
     }
