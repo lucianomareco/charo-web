@@ -36,6 +36,10 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' · CHARO admin' },
+    components: {
+      // Converts iPhone .mov / 4K videos to web MP4 in the browser before upload.
+      providers: ['/components/admin/VideoConverter#VideoConverter'],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },

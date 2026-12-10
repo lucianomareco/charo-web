@@ -150,7 +150,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Site photos and videos. Upload JPG/PNG/WebP images or MP4 videos.
+ * Site photos and videos. JPG, PNG or WebP images. Videos in any format, iPhone .mov included: before uploading they are converted to HD MP4 automatically (it takes a moment, keep the tab open).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
