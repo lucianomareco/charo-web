@@ -481,7 +481,7 @@ export interface Home {
         }[]
       | null;
     /**
-     * Photos and videos orbiting on the Zodiac page, in this order. No titles: just the picture. A video plays muted and looped (best: short, vertical, under 15 s).
+     * Photos and videos in the Zodiac page gallery, in this order: the picked one fills the background and shows large in the centre frame, the rest run along the strip. No titles: just the picture. Portrait photos work best. A video plays muted and looped (best: short, vertical, under 15 s). When empty, the edition photos are used.
      */
     orbit?: (number | Media)[] | null;
     zodiacUrl?: string | null;

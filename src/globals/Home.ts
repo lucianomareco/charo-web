@@ -295,14 +295,14 @@ export const Home: GlobalConfig = {
             },
             {
               name: 'orbit',
-              label: L('Galería de la órbita', 'Orbit gallery'),
+              label: L('Galería de Zodiac', 'Zodiac gallery'),
               type: 'upload',
               relationTo: 'media',
               hasMany: true,
               admin: {
                 description: L(
-                  'Fotos y videos que giran en la órbita de la página Zodiac, en este orden. Sin títulos: solo la imagen. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s).',
-                  'Photos and videos orbiting on the Zodiac page, in this order. No titles: just the picture. A video plays muted and looped (best: short, vertical, under 15 s).',
+                  'Fotos y videos de la galería de la página Zodiac, en este orden: la elegida ocupa el fondo y se ve grande en el marco del centro, y el resto pasa en la tira. Sin títulos: solo la imagen. Mejor fotos verticales. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s). Si está vacía, se usan las fotos de las ediciones.',
+                  'Photos and videos in the Zodiac page gallery, in this order: the picked one fills the background and shows large in the centre frame, the rest run along the strip. No titles: just the picture. Portrait photos work best. A video plays muted and looped (best: short, vertical, under 15 s). When empty, the edition photos are used.',
                 ),
               },
             },
