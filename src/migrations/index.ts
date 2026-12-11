@@ -13,6 +13,8 @@ import * as migration_20261209_210000_hero_front from './20261209_210000_hero_fr
 import * as migration_20261209_230000_palette_violet from './20261209_230000_palette_violet';
 import * as migration_20261210_120000_site_texts from './20261210_120000_site_texts';
 import * as migration_20261210_200000_music_sets from './20261210_200000_music_sets';
+import * as migration_20261211_000000_scorpio_video from './20261211_000000_scorpio_video';
+import * as migration_20261211_120000_orbit_gallery from './20261211_120000_orbit_gallery';
 
 export const migrations = [
   {
@@ -89,5 +91,15 @@ export const migrations = [
     up: migration_20261210_200000_music_sets.up,
     down: migration_20261210_200000_music_sets.down,
     name: '20261210_200000_music_sets',
+  },
+  {
+    up: migration_20261211_000000_scorpio_video.up,
+    down: migration_20261211_000000_scorpio_video.down,
+    name: '20261211_000000_scorpio_video',
+  },
+  {
+    up: migration_20261211_120000_orbit_gallery.up,
+    down: migration_20261211_120000_orbit_gallery.down,
+    name: '20261211_120000_orbit_gallery',
   },
 ];

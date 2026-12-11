@@ -480,6 +480,10 @@ export interface Home {
           id?: string | null;
         }[]
       | null;
+    /**
+     * Photos and videos orbiting on the Zodiac page, in this order. No titles: just the picture. A video plays muted and looped (best: short, vertical, under 15 s).
+     */
+    orbit?: (number | Media)[] | null;
     zodiacUrl?: string | null;
   };
   career?: {
@@ -739,6 +743,7 @@ export interface HomeSelect<T extends boolean = true> {
               image?: T;
               id?: T;
             };
+        orbit?: T;
         zodiacUrl?: T;
       };
   career?:

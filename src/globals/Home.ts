@@ -293,6 +293,19 @@ export const Home: GlobalConfig = {
                 },
               ],
             },
+            {
+              name: 'orbit',
+              label: L('Galería de la órbita', 'Orbit gallery'),
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+              admin: {
+                description: L(
+                  'Fotos y videos que giran en la órbita de la página Zodiac, en este orden. Sin títulos: solo la imagen. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s).',
+                  'Photos and videos orbiting on the Zodiac page, in this order. No titles: just the picture. A video plays muted and looped (best: short, vertical, under 15 s).',
+                ),
+              },
+            },
             { name: 'zodiacUrl', label: L('Link de The Zodiac Ritual', 'The Zodiac Ritual link'), type: 'text' },
           ],
         },

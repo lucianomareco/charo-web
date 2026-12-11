@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 // WebGL take on the editions orbit (three.js): every card is a finely
 // subdivided plane bent in the vertex shader around a cylinder whose axis turns
@@ -9,8 +9,6 @@ import { useEffect, useRef, useState } from 'react'
 
 export type OrbitCard = {
   id: string
-  sign: string
-  venue?: string | null
   src?: string | null
   srcSet?: string | null
   full?: string | null
@@ -18,27 +16,12 @@ export type OrbitCard = {
   alt?: string | null
 }
 
-type Props = { cards: OrbitCard[]; label: string; prevLabel: string; nextLabel: string }
+type Props = { cards: OrbitCard[]; label: string; prevLabel: string; nextLabel: string; closeLabel: string }
+type Box = { x: number; y: number; w: number; h: number }
+type Opened = { card: OrbitCard; index: number; from: Box | null; aspect: number }
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-const GLYPHS: [RegExp, string][] = [
-  [/aries/i, '♈'],
-  [/taur/i, '♉'],
-  [/gemin|géminis/i, '♊'],
-  [/cancer|cáncer/i, '♋'],
-  [/leo/i, '♌'],
-  [/virg/i, '♍'],
-  [/libra/i, '♎'],
-  [/scorp|escorp/i, '♏'],
-  [/sagit/i, '♐'],
-  [/capric/i, '♑'],
-  [/aquar|acuar/i, '♒'],
-  [/pisc/i, '♓'],
-  [/fire|fuego/i, '△'],
-  [/water|agua/i, '▽'],
-]
-const glyphOf = (sign: string) => (GLYPHS.find(([re]) => re.test(sign))?.[1] ?? '✦') + '︎'
 
 // Orbit shape (same as the CSS version).
 const ANGLE = 0.95
@@ -49,6 +32,22 @@ const BEND_MIN = 0.1
 const BEND_PER_STEP = 0.45
 const BEND_MAX = 2.8
 const AXIS_TURN = 0.55
+
+// Lens effect: cards deeper in the orbit go out of focus and their colour
+// channels split apart (chromatic aberration), more while the orbit turns fast.
+// The plane is drawn with a margin around the card so the fringes can spill out.
+const MARGIN = 0.3
+const BLUR_PER_STEP = 0.012
+const BLUR_MAX = 0.07
+const CA_PER_STEP = 0.007
+const CA_MAX = 0.05
+// Channel stretch at the card rim that faces the orbit centre.
+const CA_EDGE = 4
+// Paper cards turn a little towards the mouse.
+// The card in front grows a little as it arrives.
+const FRONT_BOOST = 0.28
+const MOUSE_TILT_X = 0.16
+const MOUSE_TILT_Y = 0.22
 
 const TEX_W = 640
 const TEX_H = 800
@@ -82,18 +81,62 @@ const fragment = /* glsl */ `
   uniform sampler2D uMap;
   uniform float uOpacity;
   uniform float uDim;
+  uniform float uBlur;
+  uniform float uCA;
+  uniform vec2 uToCenter;
   uniform vec2 uSize;
   uniform vec3 uLight;
   uniform vec3 uTint;
   varying vec2 vUv;
   varying vec3 vN;
   varying vec3 vView;
+
+  const float MARGIN = ${MARGIN.toFixed(3)};
+  const float RAD = 12.0;
+  const float CA_EDGE = ${CA_EDGE.toFixed(3)};
+
+  // Rounded-card mask at a card uv, softened by the blur.
+  float mask(vec2 uv, float soft) {
+    vec2 q = abs(uv - 0.5) * uSize - (uSize * 0.5 - RAD);
+    float d = length(max(q, 0.0)) - RAD;
+    return 1.0 - smoothstep(-1.0 - soft, 1.0 + soft, d);
+  }
+
+  // Out-of-focus sample: a small disc of taps, premultiplied by the mask.
+  vec4 lens(vec2 uv, float blur) {
+    float soft = blur * uSize.x;
+    vec4 acc = vec4(0.0);
+    for (int k = 0; k < 9; k++) {
+      float fk = float(k);
+      float ang = fk * 2.39996;
+      float rr = k == 0 ? 0.0 : sqrt(fk / 8.0) * blur;
+      vec2 o = vec2(cos(ang), sin(ang)) * rr * vec2(1.0, uSize.x / uSize.y);
+      vec2 p = uv + o;
+      float m = mask(p, soft);
+      acc += vec4(texture2D(uMap, clamp(p, 0.0, 1.0)).rgb * m, m);
+    }
+    return acc / 9.0;
+  }
+
   void main() {
-    // Rounded corners.
-    float rad = 12.0;
-    vec2 q = abs(vUv - 0.5) * uSize - (uSize * 0.5 - rad);
-    float dist = length(max(q, 0.0)) - rad;
-    float alpha = 1.0 - smoothstep(-1.0, 1.0, dist);
+    vec2 uv = (vUv - 0.5) * (1.0 + 2.0 * MARGIN) + 0.5;
+    // Channels pulled apart from the card centre outwards.
+    // Only the rims that face the orbit centre stretch and blur; the
+    // outer side of the card stays sharp.
+    vec2 c = uv - 0.5;
+    float e = clamp(length(c * 2.0), 0.0, 1.0);
+    vec2 dir = length(c) > 0.0001 ? normalize(c) : vec2(0.0);
+    float side = smoothstep(0.0, 0.8, dot(dir, uToCenter));
+    float w = side * e * e;
+    vec2 shift = dir * uCA * CA_EDGE * w;
+    float blur = uBlur * w;
+    // Red and blue are each a short streak, not a single offset copy.
+    vec4 sr = (lens(uv + shift, blur) + lens(uv + shift * 0.5, blur)) * 0.5;
+    vec4 sg = lens(uv, blur);
+    vec4 sb = (lens(uv - shift, blur) + lens(uv - shift * 0.5, blur)) * 0.5;
+    vec3 col = vec3(sr.r, sg.g, sb.b);
+    float alpha = max(sr.a, max(sg.a, sb.a));
+    if (alpha < 0.002) discard;
 
     vec3 n = normalize(vN);
     if (!gl_FrontFacing) n = -n;
@@ -104,14 +147,11 @@ const fragment = /* glsl */ `
     float spec = pow(max(dot(n, H), 0.0), 60.0) * 0.45;
     float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0) * 0.35;
 
-    vec4 tex = texture2D(uMap, vUv);
-    vec3 col = tex.rgb * (0.38 + 0.8 * diff);
-    col += spec * vec3(1.0, 0.95, 0.9);
-    col += rim * uTint;
+    col = col * (0.38 + 0.8 * diff) + (spec * vec3(1.0, 0.95, 0.9) + rim * uTint) * sg.a;
     // The back of a curl is darker paper.
     if (!gl_FrontFacing) col *= 0.45;
     col *= 1.0 - uDim;
-    gl_FragColor = vec4(col, alpha * uOpacity);
+    gl_FragColor = vec4(col / alpha, alpha * uOpacity);
   }
 `
 
@@ -200,16 +240,10 @@ function loadImage(src: string) {
   })
 }
 
-// The face of a card, drawn once on a 2D canvas: the photo (cover, face high in
-// frame) or the sign over the palette gradient, with the number and name on top.
-// Videos are drawn the same way, frame after frame, into the same canvas.
-function drawFace(
-  card: OrbitCard,
-  i: number,
-  img: HTMLImageElement | HTMLVideoElement | null,
-  font: string,
-  into?: HTMLCanvasElement,
-) {
+// The face of a card, drawn on a 2D canvas: the photo (cover, face high in
+// frame), or the palette gradient while it loads. Videos are drawn the same
+// way, frame after frame, into the same canvas.
+function drawFace(img: HTMLImageElement | HTMLVideoElement | null, into?: HTMLCanvasElement) {
   const c = into || document.createElement('canvas')
   c.width = TEX_W
   c.height = TEX_H
@@ -229,34 +263,22 @@ function drawFace(
     grad.addColorStop(1, cssVar('--c-accent', '#3ffbbf'))
     g.fillStyle = grad
     g.fillRect(0, 0, TEX_W, TEX_H)
-    g.fillStyle = 'rgba(246,240,236,0.92)'
-    g.font = `260px "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols", serif`
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText(glyphOf(card.sign), TEX_W / 2, TEX_H / 2)
   }
-  const top = g.createLinearGradient(0, 0, 0, 110)
-  top.addColorStop(0, 'rgba(0,0,0,0.5)')
-  top.addColorStop(1, 'rgba(0,0,0,0)')
-  g.fillStyle = top
-  g.fillRect(0, 0, TEX_W, 110)
-  g.fillStyle = '#f6f0ec'
-  g.font = `400 26px ${font}`
-  g.textBaseline = 'top'
-  g.textAlign = 'left'
-  g.fillText(pad(i + 1), 30, 28)
-  g.textAlign = 'right'
-  g.fillText(card.sign, TEX_W - 30, 28)
   return c
 }
 
-export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
+export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel, closeLabel }: Props) {
   const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [active, setActive] = useState(0)
-  const [open, setOpen] = useState<OrbitCard | null>(null)
-  const openRef = useRef<(c: OrbitCard) => void>(() => {})
+  const [open, setOpen] = useState<Opened | null>(null)
+  const openRef = useRef<(i: number) => void>(() => {})
+  // Where a card sits on screen right now, for the lightbox to fly from/back to.
+  const boxRef = useRef<(i: number) => Box | null>(() => null)
+  const aspects = useRef(new Map<number, number>())
+  // The card hidden in the orbit while its picture is in the lightbox.
+  const hiddenRef = useRef(-1)
   const goRef = useRef<(i: number) => void>(() => {})
   const activeRef = useRef(0)
   const n = cards.length
@@ -278,7 +300,6 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
       renderer.outputColorSpace = THREE.LinearSRGBColorSpace
       const scene = new THREE.Scene()
       const camera = new THREE.PerspectiveCamera(55, 1, 10, 6000)
-      const font = getComputedStyle(document.body).fontFamily
       const tint = new THREE.Color(cssVar('--c-primary', '#ff0063'))
 
       const lights = [0, 1].map((layer) => {
@@ -312,7 +333,7 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
 
       const videos = new Map<number, HTMLVideoElement>()
       const meshes = cards.map((card, i) => {
-        const tex = new THREE.CanvasTexture(drawFace(card, i, null, font))
+        const tex = new THREE.CanvasTexture(drawFace(null))
         tex.colorSpace = THREE.NoColorSpace
         tex.anisotropy = 4
         const mat = new THREE.ShaderMaterial({
@@ -329,6 +350,9 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
             uSize: { value: new THREE.Vector2(1, 1) },
             uOpacity: { value: 1 },
             uDim: { value: 0 },
+            uBlur: { value: 0 },
+            uCA: { value: 0 },
+            uToCenter: { value: new THREE.Vector2(0, 1) },
             uLight: { value: new THREE.Vector3() },
             uTint: { value: tint },
           },
@@ -346,13 +370,17 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
           v.crossOrigin = 'anonymous'
           v.preload = 'metadata'
           v.src = card.video
+          v.addEventListener('loadedmetadata', () => {
+            if (v.videoWidth && v.videoHeight) aspects.current.set(i, v.videoWidth / v.videoHeight)
+          })
           videos.set(i, v)
         }
         // Photos arrive later; the face is redrawn with them.
         if (card.src) {
           loadImage(card.src).then((img) => {
             if (disposed || !img) return
-            tex.image = drawFace(card, i, img, font)
+            aspects.current.set(i, img.width / img.height)
+            tex.image = drawFace(img)
             tex.needsUpdate = true
             dirty = true
           })
@@ -380,7 +408,7 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
         H = W * 1.25
         meshes.forEach((m) => {
           m.geometry.dispose()
-          m.geometry = new THREE.PlaneGeometry(W, H, 36, 44)
+          m.geometry = new THREE.PlaneGeometry(W * (1 + 2 * MARGIN), H * (1 + 2 * MARGIN), 40, 48)
           ;(m.material as InstanceType<typeof THREE.ShaderMaterial>).uniforms.uSize.value.set(W, H)
         })
         dirty = true
@@ -400,7 +428,13 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
       const qSpin = new THREE.Quaternion()
       const axis = new THREE.Vector3()
       const zAxis = new THREE.Vector3(0, 0, 1)
+      const toCenter = new THREE.Vector3()
+      const qInv = new THREE.Quaternion()
       let current = target()
+      let speed = 0 // smoothed orbit speed, in cards per frame
+      const mouse = { x: 0, y: 0, tx: 0, ty: 0 }
+      const qMouse = new THREE.Quaternion()
+      const euler = new THREE.Euler()
       let last = -1
       let raf = 0
       let visible = true
@@ -410,8 +444,14 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
         raf = requestAnimationFrame(frame)
         if (!visible) return
         const goal = target()
+        const before = current
         current += (goal - current) * 0.1
         if (Math.abs(goal - current) < 0.0005) current = goal
+        speed += (Math.abs(current - before) - speed) * 0.15
+        mouse.x += (mouse.tx - mouse.x) * 0.06
+        mouse.y += (mouse.ty - mouse.y) * 0.06
+        euler.set(-mouse.y * MOUSE_TILT_X, mouse.x * MOUSE_TILT_Y, 0)
+        qMouse.setFromEuler(euler)
         // The light keeps moving, so every visible frame is drawn.
         dirty = false
         const time = clock.getElapsedTime()
@@ -435,7 +475,7 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
             if (!onScreen && !v.paused) v.pause()
             if (onScreen && v.readyState >= 2) {
               const tex = u.uMap.value as InstanceType<typeof THREE.CanvasTexture>
-              drawFace(cards[i], i, v, font, tex.image as HTMLCanvasElement)
+              drawFace(v, tex.image as HTMLCanvasElement)
               tex.needsUpdate = true
             }
           }
@@ -445,6 +485,7 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
           }
           m.visible = true
           const s = Math.exp(-SHRINK * t)
+          const boost = 1 + FRONT_BOOST * Math.max(0, 1 - Math.abs(t))
           const a = START + t * ANGLE
           const x = Math.cos(a) * R * s
           const y = Math.sin(a) * R * s * stretch
@@ -454,22 +495,32 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
           const tilt = (Math.min(58, 14 + Math.max(0, t) * 9) * Math.PI) / 180
           qTilt.setFromAxisAngle(axis, tilt)
           qSpin.setFromAxisAngle(zAxis, -t * ANGLE * 0.35)
-          m.quaternion.copy(qTilt).multiply(qSpin)
-          m.scale.setScalar(s)
+          m.quaternion.copy(qMouse).multiply(qTilt).multiply(qSpin)
+          m.scale.setScalar(s * boost)
           m.renderOrder = Math.round(1000 - t * 10)
           let o = t < 0 ? 1 + t / 1.4 : 1 - Math.max(0, t - 6) / 5
           o = Math.max(0, Math.min(1, o))
-          u.uOpacity.value = o
+          u.uOpacity.value = i === hiddenRef.current ? 0 : o
           u.uDim.value = Math.min(0.6, Math.max(0, t - 1.5) * 0.09)
+          // Sharp in front, dissolving into colour towards the light; a fast
+          // turn smears every card a little.
+          const depth = Math.max(0, t - 0.5)
+          const rush = Math.min(1, speed * 25)
+          u.uBlur.value = Math.min(BLUR_MAX, depth * BLUR_PER_STEP + rush * 0.012)
+          u.uCA.value = Math.min(CA_MAX + 0.02, depth * CA_PER_STEP + rush * 0.025)
           u.uBend.value = Math.min(BEND_MAX, BEND_MIN + Math.max(0, t) * BEND_PER_STEP)
           u.uDir.value = Math.PI / 2 + i * 0.4 + t * AXIS_TURN
           u.uLight.value.copy(light)
+          // Direction from the card towards the orbit centre, in its own uv space.
+          toCenter.copy(m.position).negate().applyQuaternion(qInv.copy(m.quaternion).invert())
+          u.uToCenter.value.set(toCenter.x, toCenter.y)
+          if (u.uToCenter.value.lengthSq() > 1e-6) u.uToCenter.value.normalize()
         })
         renderer.render(scene, camera)
         if (pending >= 0 && Math.abs(goal - current) < 0.01 && Math.abs(current - pending) < 0.02) {
           const i = pending
           pending = -1
-          openRef.current(cards[i])
+          openRef.current(i)
         }
         const now = Math.round(current)
         if (now !== last) {
@@ -492,17 +543,27 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
       const ndc = new THREE.Vector2()
       const pick = (ev: PointerEvent) => {
         const r = canvas.getBoundingClientRect()
-        ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1)
+        ndc.set(
+          ((ev.clientX - r.left) / r.width) * 2 - 1,
+          -((ev.clientY - r.top) / r.height) * 2 + 1,
+        )
         ray.setFromCamera(ndc, camera)
-        const hits = ray.intersectObjects(meshes.filter((m) => m.visible))
+        const k = 1 + 2 * MARGIN
+        const hits = ray.intersectObjects(meshes.filter((m) => m.visible)).filter((h) => {
+          if (!h.uv) return false
+          const x = (h.uv.x - 0.5) * k + 0.5
+          const y = (h.uv.y - 0.5) * k + 0.5
+          return x >= 0 && x <= 1 && y >= 0 && y <= 1
+        })
         if (!hits.length) return null
         // Topmost by draw order, not by depth (cards are drawn without depth test).
-        return hits.sort((p, q) => q.object.renderOrder - p.object.renderOrder)[0].object.userData.index as number
+        return hits.sort((p, q) => q.object.renderOrder - p.object.renderOrder)[0].object.userData
+          .index as number
       }
       const onClick = (ev: PointerEvent) => {
         const i = pick(ev)
         if (i == null) return
-        if (i === activeRef.current) openRef.current(cards[i])
+        if (i === activeRef.current) openRef.current(i)
         else {
           // Travel to the card, then open it once it has settled in front.
           pending = i
@@ -512,6 +573,13 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
       const onMove = (ev: PointerEvent) => {
         canvas.style.cursor = pick(ev) == null ? '' : 'pointer'
       }
+      // The paper follows the mouse (fine pointers only; phones keep still).
+      const fine = window.matchMedia('(pointer: fine)').matches
+      const onPointer = (ev: PointerEvent) => {
+        mouse.tx = (ev.clientX / window.innerWidth) * 2 - 1
+        mouse.ty = (ev.clientY / window.innerHeight) * 2 - 1
+      }
+      if (fine) window.addEventListener('pointermove', onPointer)
       // Scrolling by hand during the trip cancels the pending opening.
       const cancel = () => {
         pending = -1
@@ -521,10 +589,36 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
       canvas.addEventListener('click', onClick as EventListener)
       canvas.addEventListener('pointermove', onMove)
 
+      // Screen box of a card (its corners projected, the bend left out).
+      const corner = new THREE.Vector3()
+      boxRef.current = (i) => {
+        const m = meshes[i]
+        if (!m?.visible) return null
+        m.updateMatrixWorld()
+        const r = canvas.getBoundingClientRect()
+        let x0 = Infinity
+        let y0 = Infinity
+        let x1 = -Infinity
+        let y1 = -Infinity
+        for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          corner.set((cx * W) / 2, (cy * H) / 2, 0)
+          m.localToWorld(corner).project(camera)
+          const x = r.left + ((corner.x + 1) / 2) * r.width
+          const y = r.top + ((1 - corner.y) / 2) * r.height
+          x0 = Math.min(x0, x)
+          y0 = Math.min(y0, y)
+          x1 = Math.max(x1, x)
+          y1 = Math.max(y1, y)
+        }
+        return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+      }
+
       cleanup = () => {
+        boxRef.current = () => null
         cancelAnimationFrame(raf)
         ro.disconnect()
         io.disconnect()
+        window.removeEventListener('pointermove', onPointer)
         window.removeEventListener('wheel', cancel)
         window.removeEventListener('touchstart', cancel)
         canvas.removeEventListener('click', onClick as EventListener)
@@ -557,12 +651,7 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
   useEffect(() => {
     if (!open) return
     window.lenis?.stop()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.lenis?.start()
-      window.removeEventListener('keydown', onKey)
-    }
+    return () => window.lenis?.start()
   }, [open])
 
   const go = (i: number) => {
@@ -576,13 +665,23 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
     else window.scrollTo({ top: y, behavior: 'smooth' })
   }
   goRef.current = go
-  openRef.current = (c) => c.full && setOpen(c)
+  openRef.current = (i) => {
+    const card = cards[i]
+    if (!card?.full) return
+    const from = boxRef.current(i)
+    hiddenRef.current = i
+    setOpen({ card, index: i, from, aspect: aspects.current.get(i) || 0.8 })
+  }
 
   if (!n) return null
-  const card = cards[Math.min(active, n - 1)]
 
   return (
-    <section ref={section} className="orbit" aria-label={label} style={{ height: `calc(100svh + ${(n - 1) * 38}svh)` }}>
+    <section
+      ref={section}
+      className="orbit"
+      aria-label={label}
+      style={{ height: `calc(100svh + ${(n - 1) * 38}svh)` }}
+    >
       <div ref={stage} className="orbit-stage">
         <div className="orbit-rings" aria-hidden="true">
           <span />
@@ -595,40 +694,154 @@ export function ZodiacOrbitGL({ cards, label, prevLabel, nextLabel }: Props) {
           <span className="orbit-count">
             {pad(active + 1)} / {pad(n)}
           </span>
-          <h3 className="orbit-sign">{card.sign}</h3>
-          {card.venue && <p className="orbit-venue">{card.venue}</p>}
         </div>
 
         <div className="orbit-nav">
-          <button type="button" aria-label={prevLabel} disabled={active === 0} onClick={() => go(active - 1)}>
+          <button
+            type="button"
+            aria-label={prevLabel}
+            disabled={active === 0}
+            onClick={() => go(active - 1)}
+          >
             ←
           </button>
           <ol className="orbit-ticks">
             {cards.map((c, i) => (
               <li key={c.id}>
-                <button type="button" aria-label={`${pad(i + 1)} · ${c.sign}${c.venue ? ` · ${c.venue}` : ''}`} aria-current={i === active || undefined} onClick={() => go(i)} />
+                <button
+                  type="button"
+                  aria-label={`${pad(i + 1)} / ${pad(n)}`}
+                  aria-current={i === active || undefined}
+                  onClick={() => go(i)}
+                />
               </li>
             ))}
           </ol>
-          <button type="button" aria-label={nextLabel} disabled={active === n - 1} onClick={() => go(active + 1)}>
+          <button
+            type="button"
+            aria-label={nextLabel}
+            disabled={active === n - 1}
+            onClick={() => go(active + 1)}
+          >
             →
           </button>
         </div>
       </div>
 
-      {open?.full && (
-        <div className="orbit-lightbox" role="dialog" aria-label={open.sign} onClick={() => setOpen(null)}>
-          {open.video ? (
-            <video src={open.full} autoPlay loop playsInline controls onClick={(e) => e.stopPropagation()} />
-          ) : (
-            <img src={open.full} alt={open.alt || open.sign} />
-          )}
-          <p>
-            {open.sign}
-            {open.venue ? ` · ${open.venue}` : ''}
-          </p>
-        </div>
+      {open && (
+        <Lightbox
+          key={open.index}
+          open={open}
+          label={label}
+          closeLabel={closeLabel}
+          boxOf={() => boxRef.current(open.index)}
+          onClosed={() => {
+            hiddenRef.current = -1
+            setOpen(null)
+          }}
+        />
       )}
     </section>
+  )
+}
+
+const FLY_MS = 720
+const FLY_EASE = 'cubic-bezier(0.2, 0.75, 0.15, 1)'
+
+// The photo leaves its card and flies to the middle of the screen, growing
+// from the card's crop to the whole picture; closing flies it back.
+function Lightbox({
+  open,
+  label,
+  closeLabel,
+  boxOf,
+  onClosed,
+}: {
+  open: Opened
+  label: string
+  closeLabel: string
+  boxOf: () => Box | null
+  onClosed: () => void
+}) {
+  const back = useRef<HTMLDivElement>(null)
+  const pic = useRef<HTMLDivElement>(null)
+  const shut = useRef<HTMLButtonElement>(null)
+  const closing = useRef(false)
+  const { card, aspect } = open
+
+  // The picture fitted into the screen, whole.
+  const final = (): Box => {
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const maxW = vw - Math.min(48, vw * 0.06) * 2
+    const maxH = vh * 0.86
+    const w = Math.min(maxW, maxH * aspect)
+    const h = w / aspect
+    return { x: (vw - w) / 2, y: (vh - h) / 2, w, h }
+  }
+  const css = (b: Box, radius: number) => ({
+    left: `${b.x}px`,
+    top: `${b.y}px`,
+    width: `${b.w}px`,
+    height: `${b.h}px`,
+    borderRadius: `${radius}px`,
+  })
+  const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useLayoutEffect(() => {
+    const el = pic.current
+    if (!el) return
+    Object.assign(el.style, css(final(), 8))
+    const from = open.from
+    if (from && !still()) {
+      el.animate([css(from, 12 * (from.w / 300)), css(final(), 8)], { duration: FLY_MS, easing: FLY_EASE })
+      back.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLY_MS * 0.8, easing: 'ease-out' })
+      shut.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: FLY_MS * 0.6, easing: 'ease-out', fill: 'backwards' })
+    }
+    shut.current?.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const close = () => {
+    if (closing.current) return
+    closing.current = true
+    const el = pic.current
+    const to = boxOf()
+    if (!el || !to || still()) return onClosed()
+    const end = css(to, 12 * (to.w / 300))
+    const fly = el.animate([css(final(), 8), end], { duration: FLY_MS * 0.85, easing: FLY_EASE, fill: 'forwards' })
+    back.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLY_MS * 0.7, easing: 'ease-in', fill: 'forwards' })
+    shut.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' })
+    fly.onfinish = onClosed
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    const onResize = () => pic.current && !closing.current && Object.assign(pic.current.style, css(final(), 8))
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onResize)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return (
+    <div className="orbit-lightbox" role="dialog" aria-label={card.alt || label} onClick={close}>
+      <div ref={back} className="orbit-lightbox-back" />
+      <button ref={shut} type="button" className="orbit-lightbox-close" aria-label={closeLabel}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
+      <div ref={pic} className="orbit-lightbox-pic">
+        {card.video ? (
+          <video src={card.full || undefined} autoPlay muted loop playsInline onClick={(e) => e.stopPropagation()} controls />
+        ) : (
+          <img src={card.src || card.full || undefined} srcSet={card.srcSet || undefined} sizes="90vw" alt={card.alt || ''} />
+        )}
+      </div>
+    </div>
   )
 }

@@ -27,27 +27,21 @@ export function ZodiacPage({ home, site, t, locale }: P) {
       return true
     })
   const [heroPhoto] = photos
-  // One orbiting card per edition, with its photo when it has one.
-  const cards: OrbitCard[] = editions.map((e, i) => {
-    const m = media(e.image)
-    if (m?.mimeType?.startsWith('video/')) {
-      return { id: e.id || String(i), sign: e.sign, venue: e.venue, video: m.url, full: m.url, alt: m.alt }
-    }
+  // The orbit is a plain gallery: its own photos and videos, no titles. Until
+  // it has any, it falls back to the photos of the editions.
+  const orbitMedia = (production?.orbit?.length ? production.orbit : editions.map((e) => e.image))
+    .map(media)
+    .filter((m): m is NonNullable<typeof m> => !!m?.url)
+  const cards: OrbitCard[] = orbitMedia.map((m, i) => {
+    const id = `${m.id}-${i}`
+    if (m.mimeType?.startsWith('video/')) return { id, video: m.url, full: m.url, alt: m.alt }
     const srcSet = [
-      m?.sizes?.thumb?.url && `${m.sizes.thumb.url} ${m.sizes.thumb.width}w`,
-      m?.sizes?.large?.url && `${m.sizes.large.url} ${m.sizes.large.width}w`,
+      m.sizes?.thumb?.url && `${m.sizes.thumb.url} ${m.sizes.thumb.width}w`,
+      m.sizes?.large?.url && `${m.sizes.large.url} ${m.sizes.large.width}w`,
     ]
       .filter(Boolean)
       .join(', ')
-    return {
-      id: e.id || String(i),
-      sign: e.sign,
-      venue: e.venue,
-      src: m?.sizes?.large?.url || m?.url,
-      srcSet: srcSet || null,
-      full: m?.url,
-      alt: m?.alt,
-    }
+    return { id, src: m.sizes?.large?.url || m.url, srcSet: srcSet || null, full: m.url, alt: m.alt }
   })
   const body = paragraphs(production?.body)
 
@@ -113,8 +107,8 @@ export function ZodiacPage({ home, site, t, locale }: P) {
         </div>
       </div>
 
-      {/* The editions orbiting the light, one card each (replaces the photo strip). */}
-      <ZodiacOrbitGL cards={cards} label={t.editions} prevLabel={t.setPrev} nextLabel={t.next} />
+      {/* Photos and videos orbiting the light (replaces the photo strip). */}
+      <ZodiacOrbitGL cards={cards} label={t.nav.gallery} prevLabel={t.setPrev} nextLabel={t.next} closeLabel={t.close} />
 
       <BookingClose home={home} site={site} t={t} locale={locale} />
     </div>
