@@ -64,7 +64,7 @@ export default async function LocaleLayout({
             On a language switch React re-renders it and logs a dev-only notice. */}
         <script dangerouslySetInnerHTML={{ __html: `try{var d=document.documentElement;sessionStorage.getItem('charo-curtain')==='1'&&d.classList.add('curtain-enter');${
             intro
-              ? `/^\\/(es|en)\\/?$/.test(location.pathname)&&d.classList.add(localStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?'intro-skip':'intro-active')`
+              ? `/^\\/(es|en)\\/?$/.test(location.pathname)&&(localStorage.getItem('${INTRO_SEEN_KEY}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches?(d.classList.add('intro-skip'),setTimeout(function(){d.classList.add('hero-ready')},2500)):d.classList.add('intro-active'))`
               : ''
           }}catch(e){}` }} />
         {children}

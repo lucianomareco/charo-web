@@ -1356,6 +1356,28 @@ html.intro-done .splash {
   display: none;
 }
 
+/* Reload with the intro already seen: a plain cover in the splash colour
+   hides the hero until its video frame and logo are ready, so the layers
+   (background, video, logo, cut-out) appear together instead of one by one. */
+html.intro-skip body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  background: var(--c-primary);
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease), visibility 0s linear 0.35s;
+}
+
+html.intro-skip.hero-ready body::before {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.intro-skip:not(.hero-ready) .hero-title img {
+  animation-play-state: paused;
+}
+
 .splash {
   position: fixed;
   inset: 0;

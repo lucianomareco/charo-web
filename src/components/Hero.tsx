@@ -59,7 +59,7 @@ function coverCrop(sw: number, sh: number, cw: number, ch: number, fx = 0.5) {
   return [x, (1 - h) / 2, w, h] as const
 }
 
-function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCanvas: HTMLCanvasElement) {
+function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCanvas: HTMLCanvasElement, onFirstFrame: () => void) {
   const bg = bgCanvas.getContext('2d')
   const gl = fgCanvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false })
   let crop = [0, 0, 1, 1] as readonly number[]
@@ -128,6 +128,7 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
       bgCanvas.parentElement?.classList.add('is-live')
+      onFirstFrame()
     }
     schedule()
   }
@@ -154,6 +155,7 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [], 
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
   const fgRef = useRef<HTMLCanvasElement>(null)
+  const logoRef = useRef<HTMLImageElement>(null)
 
   // The intro's "tap to listen" button starts the set (the clip stays muted).
   useEffect(() => {
@@ -202,10 +204,41 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [], 
     }
   }, [layeredUrl, videoUrl])
 
+  // The first video frame and the logo, for the reload cover (see styles.css).
+  const frameReady = useRef<() => void>(() => {})
+  useEffect(() => {
+    const html = document.documentElement
+    if (!html.classList.contains('intro-skip') || html.classList.contains('hero-ready')) return
+    let gotFrame!: () => void
+    const frame = new Promise<void>((r) => (gotFrame = r))
+    frameReady.current = gotFrame
+    const v = videoRef.current
+    if (!layeredUrl) {
+      if (!v || v.readyState >= 2) gotFrame()
+      else v.addEventListener('loadeddata', gotFrame, { once: true })
+    }
+    const logo = logoRef.current
+    const logoIn = logo ? logo.decode().catch(() => {}) : Promise.resolve()
+    let cancelled = false
+    Promise.all([frame, logoIn]).then(() => {
+      if (!cancelled) requestAnimationFrame(() => html.classList.add('hero-ready'))
+    })
+    return () => {
+      cancelled = true
+      v?.removeEventListener('loadeddata', gotFrame)
+    }
+  }, [layeredUrl, videoUrl])
+
   // Layered mode: background, then the logo, then the DJ cut out on top.
   useEffect(() => {
     if (!layeredUrl || !videoRef.current || !bgRef.current || !fgRef.current) return
-    return startLayers(videoRef.current, bgRef.current, fgRef.current)
+    let first = true
+    return startLayers(videoRef.current, bgRef.current, fgRef.current, () => {
+      if (!first) return
+      first = false
+      // Wait for the cut-out to be on screen too, then lift the cover.
+      requestAnimationFrame(() => frameReady.current())
+    })
   }, [layeredUrl])
 
   return (
@@ -236,7 +269,7 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [], 
       </div>
       <div className="hero-content">
         <h1 className="hero-title">
-          <img src={logoUrl} alt="CHARO" />
+          <img ref={logoRef} src={logoUrl} alt="CHARO" />
         </h1>
         {/* Mobile only: section shortcuts under the logo. */}
         <div className="hero-mobile">
