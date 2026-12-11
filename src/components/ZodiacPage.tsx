@@ -47,7 +47,7 @@ export function ZodiacPage({ home, site, t, locale }: P) {
   return (
     <div className="bio2 zodiac2">
       <div className="bio2-stack">
-        <div className="bio2-hero-media bio2-hero-photo" aria-hidden="true">
+        <div className={`bio2-hero-media bio2-hero-photo${production?.coverDots ? ' has-dots' : ''}`} aria-hidden="true">
           {cover && <PageCover className="bio2-hero-video" wide={cover} tall={coverTall} />}
         </div>
         <section className="bio2-hero" aria-label={t.nav.zodiac}>

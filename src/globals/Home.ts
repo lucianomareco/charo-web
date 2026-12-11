@@ -28,7 +28,7 @@ const image = (name = 'image', es = 'Foto', en = 'Photo'): Field => ({
 
 // Cover of a detail page (bio, zodiac): photo or video, an optional vertical
 // version for phones, and the short lines over it.
-const cover = (page: { es: string; en: string }, factsHint: { es: string; en: string }): Field[] => [
+const cover = (page: { es: string; en: string }, factsHint: { es: string; en: string }, dots: boolean): Field[] => [
   {
     name: 'cover',
     label: L(`Portada de la página ${page.es} · foto o video`, `${page.en} page cover · photo or video`),
@@ -62,6 +62,12 @@ const cover = (page: { es: string; en: string }, factsHint: { es: string; en: st
       rows: 3,
       description: L(`Uno por línea. ${factsHint.es}`, `One per line. ${factsHint.en}`),
     },
+  },
+  {
+    name: 'coverDots',
+    label: L('Trama de puntitos sobre la portada', 'Dot screen over the cover'),
+    type: 'checkbox',
+    defaultValue: dots,
   },
 ]
 
@@ -223,7 +229,7 @@ export const Home: GlobalConfig = {
             heading('Biografía', 'Biography'),
             body,
             image(),
-            ...cover(L('Bio', 'Bio'), L('Vacío: se muestra la ubicación del hero de la home.', 'Empty: the location from the home hero is shown.')),
+            ...cover(L('Bio', 'Bio'), L('Vacío: se muestra la ubicación del hero de la home.', 'Empty: the location from the home hero is shown.'), true),
             {
               name: 'stats',
               label: L('Datos destacados', 'Highlights'),
@@ -306,7 +312,7 @@ export const Home: GlobalConfig = {
           fields: [
             heading('Producción de eventos', 'Event production'),
             body,
-            ...cover(L('Zodiac', 'Zodiac'), L('Vacío: se muestra la cantidad de ediciones (por ejemplo «03 ediciones»).', 'Empty: the number of editions is shown (e.g. “03 editions”).')),
+            ...cover(L('Zodiac', 'Zodiac'), L('Vacío: se muestra la cantidad de ediciones (por ejemplo «03 ediciones»).', 'Empty: the number of editions is shown (e.g. “03 editions”).'), false),
             {
               name: 'editions',
               label: L('Ediciones de The Zodiac Ritual', 'The Zodiac Ritual editions'),

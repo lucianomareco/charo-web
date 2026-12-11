@@ -2633,8 +2633,8 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   overflow: hidden;
   background: var(--c-night);
 }
-/* An even grid of small dark dots over the loop. */
-.bio2-hero-media::after {
+/* An even grid of small dark dots over the loop (a switch in the admin). */
+.bio2-hero-media.has-dots::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -3386,6 +3386,13 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   position: absolute;
   inset: 0;
   background: rgb(var(--c-night-rgb) / 0.25);
+}
+/* Dots over a photo cover: the grid on top of the same light tint. */
+.bio2-hero-photo.has-dots::after {
+  background:
+    radial-gradient(circle, var(--c-night) 1px, transparent 1.5px) 0 0 / 4px 4px,
+    rgb(var(--c-night-rgb) / 0.25);
+  opacity: 0.8;
 }
 /* Zodiac page (ZodiacPage.tsx): bio layout; title in sentence case, photos full width and landscape. */
 .zodiac2-knockout {

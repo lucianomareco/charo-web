@@ -1,6 +1,17 @@
 import type { CollectionConfig } from 'payload'
 import { revalidateMedia, revalidateMediaDelete } from '../globals/revalidate'
 
+// Files live at the root of the Vercel Blob store (the store id is part of the
+// token). The admin list and pickers need a direct link: Payload's own
+// /api/media/file/ route cannot read Blob files here (they are served straight
+// from the CDN), so a thumbnail built from it never loads. Locally, without a
+// token, files are on disk and that route works.
+const blobStore = process.env.BLOB_READ_WRITE_TOKEN?.match(/^vercel_blob_rw_([a-z\d]+)_/i)?.[1]
+const fileURL = (filename: string) =>
+  blobStore
+    ? `https://${blobStore.toLowerCase()}.public.blob.vercel-storage.com/${encodeURIComponent(filename)}`
+    : `/api/media/file/${encodeURIComponent(filename)}`
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: {
@@ -34,6 +45,11 @@ export const Media: CollectionConfig = {
       { name: 'thumb', width: 480 },
       { name: 'large', width: 1600 },
     ],
-    adminThumbnail: 'thumb',
+    // The small size of an image, else the image itself; videos have none.
+    adminThumbnail: ({ doc }) => {
+      const d = doc as { filename?: string; mimeType?: string; sizes?: { thumb?: { filename?: string | null } } }
+      const f = d.sizes?.thumb?.filename || (d.mimeType?.startsWith('image/') ? d.filename : null)
+      return f ? fileURL(f) : null
+    },
   },
 }

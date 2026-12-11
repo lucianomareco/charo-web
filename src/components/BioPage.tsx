@@ -121,7 +121,7 @@ export async function BioPage({ home, site, t, locale }: P) {
       {/* The loop stays pinned to the screen; the title band and the panels scroll up over it.
           The wrapper ends after the panels, so the pinned video never reaches the press section or the footer. */}
       <div className="bio2-stack">
-        <div className="bio2-hero-media" aria-hidden="true">
+        <div className={`bio2-hero-media${bio?.coverDots === false ? '' : ' has-dots'}`} aria-hidden="true">
           <BioHeroVideo className="bio2-hero-video" wide={coverFile(bio?.cover)} tall={coverFile(bio?.coverMobile)} />
         </div>
         <section className="bio2-hero" aria-label={bio?.heading || t.nav.bio}>

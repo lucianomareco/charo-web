@@ -436,6 +436,7 @@ export interface Home {
      * One per line. Empty: the location from the home hero is shown.
      */
     coverFacts?: string | null;
+    coverDots?: boolean | null;
     stats?:
       | {
           value: string;
@@ -493,6 +494,7 @@ export interface Home {
      * One per line. Empty: the number of editions is shown (e.g. “03 editions”).
      */
     coverFacts?: string | null;
+    coverDots?: boolean | null;
     editions?:
       | {
           sign: string;
@@ -714,6 +716,7 @@ export interface HomeSelect<T extends boolean = true> {
         cover?: T;
         coverMobile?: T;
         coverFacts?: T;
+        coverDots?: T;
         stats?:
           | T
           | {
@@ -759,6 +762,7 @@ export interface HomeSelect<T extends boolean = true> {
         cover?: T;
         coverMobile?: T;
         coverFacts?: T;
+        coverDots?: T;
         editions?:
           | T
           | {
