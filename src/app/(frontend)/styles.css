@@ -484,9 +484,14 @@ a {
 }
 
 /* ---------- hero ---------- */
+/* Home screens use the large viewport (lvh: browser bars hidden), not the
+   small one: on phones the bars hide while scrolling and the view grows, and a
+   screen sized to the small view would leave a strip of the one below it
+   uncovered. lvh does not change as the bars move, so the layout holds still. */
 .hero {
   position: relative;
   height: 100svh;
+  height: 100lvh;
   min-height: 560px;
   overflow: hidden;
   display: grid;
@@ -663,6 +668,9 @@ a {
   .hero {
     place-items: end center;
     padding: 0 20px calc(7vh + env(safe-area-inset-bottom));
+    /* The hero is as tall as the view with the bars hidden; lift the logo by
+       the bars' height so it shows while they are out (first load). */
+    padding-bottom: calc(7svh + env(safe-area-inset-bottom) + 100lvh - 100svh);
   }
   .hero-content {
     z-index: 1;
@@ -1744,12 +1752,14 @@ html.has-cursor * {
 .screen {
   position: relative;
   min-height: 100svh;
+  min-height: 100lvh;
   overflow: hidden;
 }
 
 .screen-hero .hero {
   height: 100%;
   min-height: 100svh;
+  min-height: 100lvh;
 }
 
 /* Screen 2 slides over the hero, which stays pinned for that hand-over. */
@@ -1757,6 +1767,7 @@ html.has-cursor * {
   position: sticky;
   top: 0;
   height: 100svh;
+  height: 100lvh;
 }
 
 /* Content of a screen plays in once it has arrived. */
@@ -2630,6 +2641,8 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   z-index: 0;
   height: max(100svh, 560px);
   margin-bottom: calc(-1 * max(100svh, 560px));
+  height: max(100lvh, 560px);
+  margin-bottom: calc(-1 * max(100lvh, 560px));
   overflow: hidden;
   background: var(--c-night);
 }
