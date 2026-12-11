@@ -6,6 +6,7 @@ import { media, paragraphs } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { BookingClose, Squares } from './BioPage'
 import { Pic, Stars } from './sections'
+import { ZodiacOrbitGL, type OrbitCard } from './ZodiacOrbitGL'
 
 type P = { home: Home; site: Site; t: UI; locale: Locale }
 
@@ -21,11 +22,33 @@ export function ZodiacPage({ home, site, t, locale }: P) {
   const photos = editions
     .map((e) => media(e.image))
     .filter((m): m is NonNullable<typeof m> => {
-      if (!m?.id || seen.has(m.id) || usedElsewhere.has(m.id)) return false
+      if (!m?.id || m.mimeType?.startsWith('video/') || seen.has(m.id) || usedElsewhere.has(m.id)) return false
       seen.add(m.id)
       return true
     })
-  const [heroPhoto, ...rest] = photos
+  const [heroPhoto] = photos
+  // One orbiting card per edition, with its photo when it has one.
+  const cards: OrbitCard[] = editions.map((e, i) => {
+    const m = media(e.image)
+    if (m?.mimeType?.startsWith('video/')) {
+      return { id: e.id || String(i), sign: e.sign, venue: e.venue, video: m.url, full: m.url, alt: m.alt }
+    }
+    const srcSet = [
+      m?.sizes?.thumb?.url && `${m.sizes.thumb.url} ${m.sizes.thumb.width}w`,
+      m?.sizes?.large?.url && `${m.sizes.large.url} ${m.sizes.large.width}w`,
+    ]
+      .filter(Boolean)
+      .join(', ')
+    return {
+      id: e.id || String(i),
+      sign: e.sign,
+      venue: e.venue,
+      src: m?.sizes?.large?.url || m?.url,
+      srcSet: srcSet || null,
+      full: m?.url,
+      alt: m?.alt,
+    }
+  })
   const body = paragraphs(production?.body)
 
   return (
@@ -90,16 +113,8 @@ export function ZodiacPage({ home, site, t, locale }: P) {
         </div>
       </div>
 
-      {/* The other photos, full width and landscape so few pictures still fill the page. */}
-      {rest.length > 0 && (
-        <section className="zodiac2-photos" aria-label={t.editions}>
-          {rest.map((m) => (
-            <figure key={m.id} className="zodiac2-photo" data-reveal>
-              <Pic m={m} sizes="100vw" />
-            </figure>
-          ))}
-        </section>
-      )}
+      {/* The editions orbiting the light, one card each (replaces the photo strip). */}
+      <ZodiacOrbitGL cards={cards} label={t.editions} prevLabel={t.setPrev} nextLabel={t.next} />
 
       <BookingClose home={home} site={site} t={t} locale={locale} />
     </div>

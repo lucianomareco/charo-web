@@ -278,7 +278,19 @@ export const Home: GlobalConfig = {
                     { name: 'venue', label: L('Lugar', 'Venue'), type: 'text' },
                   ],
                 },
-                image(),
+                // Same column as before (image_id); it now takes a video too.
+                {
+                  name: 'image',
+                  label: L('Foto o video', 'Photo or video'),
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: {
+                    description: L(
+                      'Se muestra en la tarjeta de la órbita. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s). Sin foto ni video, la tarjeta muestra el signo.',
+                      'Shown on the orbit card. A video plays muted and looped (best: short, vertical, under 15 s). With neither, the card shows the sign.',
+                    ),
+                  },
+                },
               ],
             },
             { name: 'zodiacUrl', label: L('Link de The Zodiac Ritual', 'The Zodiac Ritual link'), type: 'text' },

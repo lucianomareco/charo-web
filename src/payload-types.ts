@@ -473,6 +473,9 @@ export interface Home {
       | {
           sign: string;
           venue?: string | null;
+          /**
+           * Shown on the orbit card. A video plays muted and looped (best: short, vertical, under 15 s). With neither, the card shows the sign.
+           */
           image?: (number | null) | Media;
           id?: string | null;
         }[]
