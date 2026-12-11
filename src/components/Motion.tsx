@@ -387,6 +387,9 @@ function setupCurtain(curtain: HTMLDivElement | null, cleanups: (() => void)[], 
         try {
           sessionStorage.setItem(CURTAIN_KEY, '1')
         } catch {}
+        // Each page mounts its own curtain; this class keeps the new one
+        // covering from its very first paint, until it reveals itself.
+        html.classList.add('curtain-enter')
         go(href)
       })
     }

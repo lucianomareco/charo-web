@@ -39,7 +39,7 @@ void main(){
 
 // Where the DJ is (share of the frame width) in each shot of the hero video,
 // so narrow screens crop around her instead of the centre. [start s, x].
-// The hero is a single wide front shot (23 s loop whose end fades into its
+// The hero is a single wide front shot (20.5 s loop whose end fades into its
 // start), with the DJ just right of centre.
 const SHOT_FOCUS: [number, number][] = [[0, 0.53]]
 

@@ -16,6 +16,7 @@ import * as migration_20261210_200000_music_sets from './20261210_200000_music_s
 import * as migration_20261211_000000_scorpio_video from './20261211_000000_scorpio_video';
 import * as migration_20261211_120000_orbit_gallery from './20261211_120000_orbit_gallery';
 import * as migration_20261211_180000_hero_sunset from './20261211_180000_hero_sunset';
+import * as migration_20261211_190000_hero_sunset_cut from './20261211_190000_hero_sunset_cut';
 
 export const migrations = [
   {
@@ -107,5 +108,10 @@ export const migrations = [
     up: migration_20261211_180000_hero_sunset.up,
     down: migration_20261211_180000_hero_sunset.down,
     name: '20261211_180000_hero_sunset',
+  },
+  {
+    up: migration_20261211_190000_hero_sunset_cut.up,
+    down: migration_20261211_190000_hero_sunset_cut.down,
+    name: '20261211_190000_hero_sunset_cut',
   },
 ];
