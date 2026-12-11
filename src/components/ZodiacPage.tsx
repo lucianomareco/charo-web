@@ -6,7 +6,7 @@ import { media, paragraphs } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { BookingClose, Squares } from './BioPage'
 import { Pic, Stars } from './sections'
-import { ZodiacOrbitGL, type OrbitCard } from './ZodiacOrbitGL'
+import { ZodiacGallery, type GalleryItem } from './ZodiacGallery'
 
 type P = { home: Home; site: Site; t: UI; locale: Locale }
 
@@ -27,21 +27,21 @@ export function ZodiacPage({ home, site, t, locale }: P) {
       return true
     })
   const [heroPhoto] = photos
-  // The orbit is a plain gallery: its own photos and videos, no titles. Until
-  // it has any, it falls back to the photos of the editions.
+  // The gallery: its own photos and videos, no titles. Until it has any, it
+  // falls back to the photos of the editions.
   const orbitMedia = (production?.orbit?.length ? production.orbit : editions.map((e) => e.image))
     .map(media)
     .filter((m): m is NonNullable<typeof m> => !!m?.url)
-  const cards: OrbitCard[] = orbitMedia.map((m, i) => {
+  const items: GalleryItem[] = orbitMedia.map((m, i) => {
     const id = `${m.id}-${i}`
-    if (m.mimeType?.startsWith('video/')) return { id, video: m.url, full: m.url, alt: m.alt }
+    if (m.mimeType?.startsWith('video/')) return { id, video: m.url, alt: m.alt }
     const srcSet = [
       m.sizes?.thumb?.url && `${m.sizes.thumb.url} ${m.sizes.thumb.width}w`,
       m.sizes?.large?.url && `${m.sizes.large.url} ${m.sizes.large.width}w`,
     ]
       .filter(Boolean)
       .join(', ')
-    return { id, src: m.sizes?.large?.url || m.url, srcSet: srcSet || null, full: m.url, alt: m.alt }
+    return { id, src: m.sizes?.large?.url || m.url, srcSet: srcSet || null, alt: m.alt }
   })
   const body = paragraphs(production?.body)
 
@@ -107,8 +107,8 @@ export function ZodiacPage({ home, site, t, locale }: P) {
         </div>
       </div>
 
-      {/* Photos and videos orbiting the light (replaces the photo strip). */}
-      <ZodiacOrbitGL cards={cards} label={t.nav.gallery} prevLabel={t.setPrev} nextLabel={t.next} closeLabel={t.close} />
+      {/* Photo gallery: the picked photo fills the section, a strip with a large frame crosses it. */}
+      <ZodiacGallery items={items} label={t.nav.gallery} prevLabel={t.setPrev} nextLabel={t.next} />
 
       <BookingClose home={home} site={site} t={t} locale={locale} />
     </div>

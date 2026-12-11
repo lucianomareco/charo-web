@@ -3503,184 +3503,204 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   }
 }
 
-/* Zodiac editions orbit (ZodiacOrbit.tsx): a pinned stage, cards spiralling into a light. */
-.orbit {
+/* Zodiac gallery (ZodiacGallery.tsx): the picked photo fills the section, and a
+   strip of thumbnails crosses the middle with a large frame that magnifies
+   whatever passes through it. */
+.zgal {
+  --thumb-w: clamp(64px, 7.5vw, 140px);
+  --main-h: min(66svh, 100vw);
+  --main-w: calc(var(--main-h) * 2 / 3);
   position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
   background: var(--c-night);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
-/* Soft entry from the panels above: a blurred, darkened band at the top of the
-   section that scrolls away while the stage stays pinned, so the light and the
-   cards emerge out of the night instead of starting at a hard edge. */
-.orbit::before,
-.orbit::after {
+.zgal.is-dragging {
+  cursor: grabbing;
+}
+.zgal-bg,
+.zgal-bg-layer,
+.zgal-bg-scene {
+  position: absolute;
+  inset: 0;
+}
+.zgal-bg-layer {
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.zgal-bg-scene {
+  transform-origin: 50% 50%;
+  filter: brightness(0.42);
+}
+.zgal-bg-scene img,
+.zgal-bg-scene video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+/* Blend into the panels above and the close below. */
+.zgal::before,
+.zgal::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: 70svh;
-  z-index: 1;
+  z-index: 3;
+  height: 22svh;
   pointer-events: none;
 }
-.orbit::before {
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  mask: linear-gradient(#000 25%, transparent);
-  -webkit-mask: linear-gradient(#000 25%, transparent);
-}
-.orbit::after {
-  background: linear-gradient(var(--c-night) 0%, rgb(var(--c-night-rgb) / 0.85) 25%, rgb(var(--c-night-rgb) / 0.4) 60%, transparent);
-}
-.orbit-stage {
-  position: sticky;
+.zgal::before {
   top: 0;
-  height: 100svh;
-  overflow: hidden;
-  perspective: 700px;
-  background: radial-gradient(60% 55% at 50% 50%, rgb(var(--c-deep-rgb) / 0.55), transparent 75%), var(--c-night);
+  background: linear-gradient(var(--c-night), transparent);
 }
-.orbit-rings span {
+.zgal::after {
+  bottom: 0;
+  background: linear-gradient(transparent, rgb(var(--c-night-rgb) / 0.7));
+}
+.zgal-strip {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   top: 50%;
-  border: 1px solid rgb(var(--c-paper-rgb) / 0.08);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-.orbit-rings span:nth-child(1) {
-  width: min(36vw, 36svh);
-  aspect-ratio: 1;
-}
-.orbit-rings span:nth-child(2) {
-  width: min(70vw, 70svh);
-  aspect-ratio: 1;
-}
-.orbit-rings span:nth-child(3) {
-  width: min(115vw, 115svh);
-  aspect-ratio: 1;
-}
-.orbit-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.orbit-info {
-  position: absolute;
-  left: var(--pad);
-  bottom: clamp(70px, 10svh, 110px);
-  z-index: 2000;
-  max-width: 70vw;
-  pointer-events: none;
-}
-.orbit-count {
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  color: var(--ink-dim);
-}
-.orbit-nav {
-  position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: clamp(20px, 4svh, 40px);
-  z-index: 2000;
+  z-index: 4;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  height: var(--main-h);
+  transform: translate3d(100vw, -50%, 0);
+  transition: transform 0.98s cubic-bezier(0.32, 0, 0.18, 1);
 }
-.orbit-nav > button {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
+.zgal.is-in .zgal-strip {
+  transform: translate3d(0, -50%, 0);
 }
-.orbit-nav > button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.orbit-ticks {
+.zgal-side {
+  position: relative;
   flex: 1;
+  height: calc(var(--thumb-w) * 1.5);
+  overflow: hidden;
+}
+.zgal-track {
+  position: absolute;
+  top: 0;
   display: flex;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 8px;
+  height: 100%;
+  will-change: transform;
 }
-.orbit-ticks li {
-  flex: 1;
+.zgal-left .zgal-track {
+  right: calc(-2 * (var(--thumb-w) + 8px));
 }
-.orbit-ticks button {
-  display: block;
-  width: 100%;
-  height: 18px;
+.zgal-right .zgal-track {
+  left: calc(-1 * (var(--thumb-w) + 8px));
+}
+.zgal-thumb {
+  flex: none;
+  width: var(--thumb-w);
+  height: 100%;
   padding: 0;
   border: 0;
-  background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat;
+  background: rgb(var(--c-paper-rgb) / 0.06);
   cursor: pointer;
-}
-.orbit-ticks button[aria-current] {
-  background-image: linear-gradient(var(--c-primary), var(--c-primary));
-}
-.orbit-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  cursor: zoom-out;
-}
-.orbit-lightbox-back {
-  position: absolute;
-  inset: 0;
-  background: rgb(var(--c-night-rgb) / 0.92);
-  backdrop-filter: blur(10px);
-}
-.orbit-lightbox-pic {
-  position: fixed;
   overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
 }
-.orbit-lightbox-close {
-  position: fixed;
-  top: clamp(14px, 3svh, 28px);
-  right: clamp(14px, 3vw, 28px);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 1px solid rgb(246 240 236 / 0.35);
-  border-radius: 50%;
-  background: rgb(var(--c-night-rgb) / 0.5);
-  backdrop-filter: blur(6px);
-  color: var(--ink);
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    transform 0.2s var(--ease);
-}
-.orbit-lightbox-close:hover {
-  border-color: var(--ink);
-  background: rgb(var(--c-night-rgb) / 0.8);
-  transform: rotate(90deg);
-}
-.orbit-lightbox-close:focus-visible {
-  outline: 2px solid var(--c-accent);
-  outline-offset: 3px;
-}
-.orbit-lightbox-pic img,
-.orbit-lightbox-pic video {
+.zgal-thumb img,
+.zgal-thumb video,
+.zgal-main img,
+.zgal-main video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Same crop as the card face: the face sits high in the frame. */
-  object-position: 50% 25%;
+  object-position: 50% 30%;
+  pointer-events: none;
+}
+.zgal-thumb img,
+.zgal-thumb video {
+  filter: brightness(0.7) saturate(0.85);
+  transition: filter 0.3s;
+}
+.zgal-thumb:hover img,
+.zgal-thumb:hover video {
+  filter: none;
+}
+.zgal-center {
+  position: relative;
+  flex: none;
+  width: var(--main-w);
+  height: 100%;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+}
+.zgal-center::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(var(--c-paper-rgb) / 0.35);
+  pointer-events: none;
+}
+.zgal-center .zgal-track {
+  left: calc(-1 * (var(--main-w) + 8px));
+}
+.zgal-main {
+  flex: none;
+  width: var(--main-w);
+  height: 100%;
+  background: rgb(var(--c-paper-rgb) / 0.06);
+}
+.zgal-bar {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(20px, 4svh, 40px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.zgal-count {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+.zgal-nav {
+  display: flex;
+  gap: 10px;
+}
+.zgal-nav button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(var(--c-paper-rgb) / 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.zgal-nav button:hover {
+  border-color: var(--ink);
+  background: rgb(var(--c-paper-rgb) / 0.08);
+}
+.zgal-nav button:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .zgal {
+    --thumb-w: 18vw;
+    --main-h: min(60svh, 87vw);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
+  .zgal-strip {
+    transition: none;
   }
+}
