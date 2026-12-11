@@ -161,44 +161,6 @@ export function ResidenciesSection({ home }: P) {
   )
 }
 
-export function ProductionSection({ home, t }: P) {
-  const { production } = home
-  return (
-    <section id="production" className="section production">
-      <div className="production-head">
-        <h2 className="section-title">{production?.heading}</h2>
-        <div className="production-body">
-          {paragraphs(production?.body).map((p, i) => (
-            <p key={i} data-reveal>
-              {p}
-            </p>
-          ))}
-          {production?.zodiacUrl && (
-            <a className="btn" href={production.zodiacUrl} target="_blank" rel="noopener noreferrer" data-reveal>
-              {t.followZodiac} ↗
-            </a>
-          )}
-        </div>
-      </div>
-      {!!production?.editions?.length && (
-        <>
-          <div className="editions">
-            {production.editions.map((e, i) => (
-              <article key={e.id} className="edition" data-reveal style={{ transitionDelay: `${i * 0.1}s` }}>
-                <Pic m={e.image} sizes="(min-width: 900px) 33vw, 100vw" />
-                <div className="edition-caption">
-                  <h3>{e.sign}</h3>
-                  {e.venue && <p>{e.venue}</p>}
-                </div>
-              </article>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  )
-}
-
 export function CareerSection({ home, t }: P) {
   const { career } = home
   return (

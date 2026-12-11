@@ -153,10 +153,11 @@ async function run() {
         body:
           'A partir de la combinación de su perfil universitario y musical, Charo orientó su carrera a la producción de eventos. Se distingue por desarrollar propuestas conceptuales a través de su marca Dance For Life.\n\nEn 2024 lanzó The Zodiac Ritual, un ciclo que rinde tributo al cosmos y a las temporadas astrológicas. En 2025 patrocinó junto a DJCO el Clean Up Day BCS, un movimiento para la limpieza de playas y océanos. En 2026 fue sponsor y marca aliada de PÁLPITO, el evento oficial del Pride de Los Cabos en Crania Reclaim.\n\nSe consolidó en la escena de Los Cabos produciendo en Crania, Hotel Viceroy, Acre – Espacio Agaves, Hotel El Ganzo, Castillo Blarney, Veleros, Hotel Flamboyan y Liebre Matrera, entre otros.',
         editions: [
-          { sign: 'Gemini', venue: 'Hotel Viceroy', image: ids.cover },
-          { sign: 'Taurus', venue: 'Castillo Blarney', image: ids.stage },
-          { sign: 'Pisces', venue: 'Veleros Beach Club', image: ids.vinyl },
+          { sign: 'Gemini', venue: 'Hotel Viceroy' },
+          { sign: 'Taurus', venue: 'Castillo Blarney' },
+          { sign: 'Pisces', venue: 'Veleros Beach Club' },
         ],
+        orbit: [ids.cover, ids.stage, ids.vinyl],
         zodiacUrl: 'https://www.instagram.com/thezodiacritual/',
       },
       career: {

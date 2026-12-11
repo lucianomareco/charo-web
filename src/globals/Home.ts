@@ -26,6 +26,45 @@ const image = (name = 'image', es = 'Foto', en = 'Photo'): Field => ({
   relationTo: 'media',
 })
 
+// Cover of a detail page (bio, zodiac): photo or video, an optional vertical
+// version for phones, and the short lines over it.
+const cover = (page: { es: string; en: string }, factsHint: { es: string; en: string }): Field[] => [
+  {
+    name: 'cover',
+    label: L(`Portada de la página ${page.es} · foto o video`, `${page.en} page cover · photo or video`),
+    type: 'upload',
+    relationTo: 'media',
+    admin: {
+      description: L(
+        'Ocupa toda la pantalla detrás del título. Mejor horizontal. Un video se reproduce en silencio y en loop. Vacío: se usa la portada de siempre.',
+        'Fills the screen behind the title. Landscape works best. A video plays muted and looped. Empty: the usual cover is used.',
+      ),
+    },
+  },
+  {
+    name: 'coverMobile',
+    label: L('Portada · versión vertical para celular (opcional)', 'Cover · vertical version for phones (optional)'),
+    type: 'upload',
+    relationTo: 'media',
+    admin: {
+      description: L(
+        'Se usa en pantallas angostas. Vacío: el celular muestra la portada de arriba, recortada.',
+        'Used on narrow screens. Empty: phones show the cover above, cropped.',
+      ),
+    },
+  },
+  {
+    name: 'coverFacts',
+    label: L('Textos sobre la portada', 'Lines over the cover'),
+    type: 'textarea',
+    localized: true,
+    admin: {
+      rows: 3,
+      description: L(`Uno por línea. ${factsHint.es}`, `One per line. ${factsHint.en}`),
+    },
+  },
+]
+
 const venueList = (name: string, es: string, en: string): Field => ({
   name,
   label: L(es, en),
@@ -184,6 +223,7 @@ export const Home: GlobalConfig = {
             heading('Biografía', 'Biography'),
             body,
             image(),
+            ...cover(L('Bio', 'Bio'), L('Vacío: se muestra la ubicación del hero de la home.', 'Empty: the location from the home hero is shown.')),
             {
               name: 'stats',
               label: L('Datos destacados', 'Highlights'),
@@ -266,6 +306,7 @@ export const Home: GlobalConfig = {
           fields: [
             heading('Producción de eventos', 'Event production'),
             body,
+            ...cover(L('Zodiac', 'Zodiac'), L('Vacío: se muestra la cantidad de ediciones (por ejemplo «03 ediciones»).', 'Empty: the number of editions is shown (e.g. “03 editions”).')),
             {
               name: 'editions',
               label: L('Ediciones de The Zodiac Ritual', 'The Zodiac Ritual editions'),
@@ -278,19 +319,6 @@ export const Home: GlobalConfig = {
                     { name: 'venue', label: L('Lugar', 'Venue'), type: 'text' },
                   ],
                 },
-                // Same column as before (image_id); it now takes a video too.
-                {
-                  name: 'image',
-                  label: L('Foto o video', 'Photo or video'),
-                  type: 'upload',
-                  relationTo: 'media',
-                  admin: {
-                    description: L(
-                      'Se muestra en la tarjeta de la órbita. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s). Sin foto ni video, la tarjeta muestra el signo.',
-                      'Shown on the orbit card. A video plays muted and looped (best: short, vertical, under 15 s). With neither, the card shows the sign.',
-                    ),
-                  },
-                },
               ],
             },
             {
@@ -301,8 +329,8 @@ export const Home: GlobalConfig = {
               hasMany: true,
               admin: {
                 description: L(
-                  'Fotos y videos de la galería de la página Zodiac, en este orden: la elegida ocupa el fondo y se ve grande en el marco del centro, y el resto pasa en la tira. Sin títulos: solo la imagen. Mejor fotos verticales. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s). Si está vacía, se usan las fotos de las ediciones.',
-                  'Photos and videos in the Zodiac page gallery, in this order: the picked one fills the background and shows large in the centre frame, the rest run along the strip. No titles: just the picture. Portrait photos work best. A video plays muted and looped (best: short, vertical, under 15 s). When empty, the edition photos are used.',
+                  'Fotos y videos de Zodiac, en este orden. Se muestran en la cinta de la pantalla Zodiac de la home y en la galería de la página Zodiac (la elegida ocupa el fondo y se ve grande en el marco del centro). La primera foto también encabeza la página Zodiac. Sin títulos: solo la imagen. Mejor fotos verticales. Un video se reproduce en silencio y en loop (ideal: corto, vertical, menos de 15 s).',
+                  'Zodiac photos and videos, in this order. Shown in the reel of the home Zodiac screen and in the Zodiac page gallery (the picked one fills the background and shows large in the centre frame). The first photo also heads the Zodiac page. No titles: just the picture. Portrait photos work best. A video plays muted and looped (best: short, vertical, under 15 s).',
                 ),
               },
             },

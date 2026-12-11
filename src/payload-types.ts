@@ -424,6 +424,18 @@ export interface Home {
      */
     body?: string | null;
     image?: (number | null) | Media;
+    /**
+     * Fills the screen behind the title. Landscape works best. A video plays muted and looped. Empty: the usual cover is used.
+     */
+    cover?: (number | null) | Media;
+    /**
+     * Used on narrow screens. Empty: phones show the cover above, cropped.
+     */
+    coverMobile?: (number | null) | Media;
+    /**
+     * One per line. Empty: the location from the home hero is shown.
+     */
+    coverFacts?: string | null;
     stats?:
       | {
           value: string;
@@ -469,19 +481,27 @@ export interface Home {
      * Leave a blank line between paragraphs.
      */
     body?: string | null;
+    /**
+     * Fills the screen behind the title. Landscape works best. A video plays muted and looped. Empty: the usual cover is used.
+     */
+    cover?: (number | null) | Media;
+    /**
+     * Used on narrow screens. Empty: phones show the cover above, cropped.
+     */
+    coverMobile?: (number | null) | Media;
+    /**
+     * One per line. Empty: the number of editions is shown (e.g. “03 editions”).
+     */
+    coverFacts?: string | null;
     editions?:
       | {
           sign: string;
           venue?: string | null;
-          /**
-           * Shown on the orbit card. A video plays muted and looped (best: short, vertical, under 15 s). With neither, the card shows the sign.
-           */
-          image?: (number | null) | Media;
           id?: string | null;
         }[]
       | null;
     /**
-     * Photos and videos in the Zodiac page gallery, in this order: the picked one fills the background and shows large in the centre frame, the rest run along the strip. No titles: just the picture. Portrait photos work best. A video plays muted and looped (best: short, vertical, under 15 s). When empty, the edition photos are used.
+     * Zodiac photos and videos, in this order. Shown in the reel of the home Zodiac screen and in the Zodiac page gallery (the picked one fills the background and shows large in the centre frame). The first photo also heads the Zodiac page. No titles: just the picture. Portrait photos work best. A video plays muted and looped (best: short, vertical, under 15 s).
      */
     orbit?: (number | Media)[] | null;
     zodiacUrl?: string | null;
@@ -691,6 +711,9 @@ export interface HomeSelect<T extends boolean = true> {
         heading?: T;
         body?: T;
         image?: T;
+        cover?: T;
+        coverMobile?: T;
+        coverFacts?: T;
         stats?:
           | T
           | {
@@ -733,12 +756,14 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         heading?: T;
         body?: T;
+        cover?: T;
+        coverMobile?: T;
+        coverFacts?: T;
         editions?:
           | T
           | {
               sign?: T;
               venue?: T;
-              image?: T;
               id?: T;
             };
         orbit?: T;

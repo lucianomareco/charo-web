@@ -6,7 +6,7 @@ import type { Home, Site } from '@/payload-types'
 import { SetsGallery } from '@/components/SetsGallery'
 import { resolveSets } from '@/lib/sets'
 import { SocialIcon } from '@/components/SocialIcon'
-import { paragraphs } from '@/lib/content'
+import { coverFile, lines, paragraphs } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { Pic, socialIcons, socialsOf, Stars } from './sections'
 import { BioHeroVideo } from './BioHeroVideo'
@@ -112,6 +112,8 @@ export async function BioPage({ home, site, t, locale }: P) {
   const socials = socialsOf(site)
   // The home already says who she is and how she sounds; this page has its own title.
   const statement = t.bioTitle
+  // Lines over the cover: set in the admin, else the location from the home hero.
+  const facts = lines(bio?.coverFacts).length ? lines(bio?.coverFacts) : hero?.location ? [hero.location] : []
 
   return (
     <div className="bio2">
@@ -120,12 +122,14 @@ export async function BioPage({ home, site, t, locale }: P) {
           The wrapper ends after the panels, so the pinned video never reaches the press section or the footer. */}
       <div className="bio2-stack">
         <div className="bio2-hero-media" aria-hidden="true">
-          <BioHeroVideo className="bio2-hero-video" />
+          <BioHeroVideo className="bio2-hero-video" wide={coverFile(bio?.cover)} tall={coverFile(bio?.coverMobile)} />
         </div>
         <section className="bio2-hero" aria-label={bio?.heading || t.nav.bio}>
-          {hero?.location && (
+          {facts.length > 0 && (
             <ul className="bio2-facts">
-              <li>{hero.location}</li>
+              {facts.map((f, i) => (
+                <li key={i}>{f}</li>
+              ))}
             </ul>
           )}
           <div className="bio2-hero-bar">

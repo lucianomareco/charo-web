@@ -2,10 +2,11 @@
 // with the title cut out of a band, then dark panels (the story and the list of
 // editions), the photos full width and landscape, and the booking close.
 import type { Home, Site } from '@/payload-types'
-import { media, paragraphs } from '@/lib/content'
+import { coverFile, lines, media, paragraphs } from '@/lib/content'
 import type { Locale, UI } from '@/lib/i18n'
 import { BookingClose, Squares } from './BioPage'
-import { Pic, Stars } from './sections'
+import { Stars } from './sections'
+import { PageCover } from './BioHeroVideo'
 import { ZodiacGallery, type GalleryItem } from './ZodiacGallery'
 
 type P = { home: Home; site: Site; t: UI; locale: Locale }
@@ -15,23 +16,21 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export function ZodiacPage({ home, site, t, locale }: P) {
   const { production, screens } = home
   const editions = production?.editions || []
-  // Photos of the editions, each once, leaving out the ones the home already
-  // shows (booking, career): the page should not repeat pictures.
+  // The gallery: its own photos and videos, no titles.
+  const orbitMedia = (production?.orbit || []).map(media).filter((m): m is NonNullable<typeof m> => !!m?.url)
+  // The pinned photo at the top: the first gallery photo the home does not
+  // already show (booking, career), so the page does not repeat pictures.
   const usedElsewhere = new Set([media(screens?.bookingImage)?.id, media(screens?.sceneImage)?.id].filter(Boolean))
-  const seen = new Set<number | string>()
-  const photos = editions
-    .map((e) => media(e.image))
-    .filter((m): m is NonNullable<typeof m> => {
-      if (!m?.id || m.mimeType?.startsWith('video/') || seen.has(m.id) || usedElsewhere.has(m.id)) return false
-      seen.add(m.id)
-      return true
-    })
-  const [heroPhoto] = photos
-  // The gallery: its own photos and videos, no titles. Until it has any, it
-  // falls back to the photos of the editions.
-  const orbitMedia = (production?.orbit?.length ? production.orbit : editions.map((e) => e.image))
-    .map(media)
-    .filter((m): m is NonNullable<typeof m> => !!m?.url)
+  const heroPhoto = orbitMedia.find((m) => !m.mimeType?.startsWith('video/') && !usedElsewhere.has(m.id))
+  // The cover set in the admin wins over that photo.
+  const cover = coverFile(production?.cover) || coverFile(heroPhoto)
+  const coverTall = coverFile(production?.coverMobile)
+  // Lines over the cover: set in the admin, else the number of editions.
+  const facts = lines(production?.coverFacts).length
+    ? lines(production?.coverFacts)
+    : editions.length
+      ? [`${pad(editions.length)} ${t.editions}`]
+      : []
   const items: GalleryItem[] = orbitMedia.map((m, i) => {
     const id = `${m.id}-${i}`
     if (m.mimeType?.startsWith('video/')) return { id, video: m.url, alt: m.alt }
@@ -49,14 +48,14 @@ export function ZodiacPage({ home, site, t, locale }: P) {
     <div className="bio2 zodiac2">
       <div className="bio2-stack">
         <div className="bio2-hero-media bio2-hero-photo" aria-hidden="true">
-          {heroPhoto && <Pic m={heroPhoto} sizes="100vw" eager />}
+          {cover && <PageCover className="bio2-hero-video" wide={cover} tall={coverTall} />}
         </div>
         <section className="bio2-hero" aria-label={t.nav.zodiac}>
-          {editions.length > 0 && (
+          {facts.length > 0 && (
             <ul className="bio2-facts">
-              <li>
-                {pad(editions.length)} {t.editions}
-              </li>
+              {facts.map((f, i) => (
+                <li key={i}>{f}</li>
+              ))}
             </ul>
           )}
           <div className="bio2-hero-bar">

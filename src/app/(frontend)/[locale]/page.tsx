@@ -53,7 +53,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   ].filter((l) => l.items.length)
   const careerHref = careerLink(locale)
   const zodiacHref = pageHref(locale, 'zodiac')
-  const editions = (production?.editions || []).filter((e) => media(e.image))
+  // The Zodiac screen's reel shows the Zodiac gallery (photos and videos).
+  const zodiacGallery = (production?.orbit || []).map(media).filter((m): m is NonNullable<typeof m> => !!m?.url)
   const listenImage = screens?.sceneImage
   const footer = footerLinks(locale, t)
   const videoUrl = media(hero?.video)?.url
@@ -180,7 +181,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </section>
 
           {/* 5 · THE ZODIAC RITUAL: her own event series, on black between two photo screens. */}
-          {(editions.length > 0 || production?.heading) && (
+          {(zodiacGallery.length > 0 || production?.heading) && (
             <section className="screen screen-scene screen-zodiac" id="zodiac" aria-label={t.cards.zodiac}>
               <div className="screen-body scene-body">
                 <h2 className="screen-statement">
@@ -192,24 +193,24 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                   <a className="scene-cta" href={zodiacHref} data-in>
                     [ {t.zodiacCta} ]
                   </a>
-                  {editions.length > 0 && (
+                  {zodiacGallery.length > 0 && (
                     <div className="reel-wrap" data-in>
                       <Reel>
                         {[0, 1].map((k) =>
-                          editions.map((e) => (
+                          zodiacGallery.map((m, i) => (
                             <a
-                              key={`${k}-${e.id}`}
-                              className="reel-card zodiac-card"
+                              key={`${k}-${m.id}-${i}`}
+                              className="reel-card"
                               href={zodiacHref}
                               draggable={false}
                               aria-hidden={k === 1 || undefined}
                               tabIndex={k === 1 ? -1 : undefined}
                             >
-                              <Pic m={e.image} sizes="(min-width: 900px) 18vw, 50vw" />
-                              <span className="zodiac-card-cap">
-                                <strong>{e.sign}</strong>
-                                {e.venue && <span>{e.venue}</span>}
-                              </span>
+                              {m.mimeType?.startsWith('video/') ? (
+                                <video src={m.url!} muted loop autoPlay playsInline preload="metadata" aria-hidden="true" />
+                              ) : (
+                                <Pic m={m} sizes="(min-width: 900px) 18vw, 50vw" />
+                              )}
                             </a>
                           )),
                         )}

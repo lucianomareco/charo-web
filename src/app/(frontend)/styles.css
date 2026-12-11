@@ -2158,7 +2158,8 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   padding: 0 clamp(8px, 1vw, 14px);
 }
 
-.reel-card img {
+.reel-card img,
+.reel-card video {
   -webkit-user-drag: none;
   pointer-events: none;
 }
@@ -2171,14 +2172,17 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   background: rgb(var(--c-paper-rgb) / 0.08);
 }
 
-.reel-card img {
+.reel-card img,
+.reel-card video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.8s var(--ease);
 }
 
-.reel-card:hover img {
+.reel-card:hover img,
+.reel-card:hover video {
   transform: scale(1.05);
 }
 
@@ -3320,27 +3324,6 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
 }
 
 
-.zodiac-card {
-  position: relative;
-}
-.zodiac-card-cap {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px;
-  background: linear-gradient(transparent, rgb(var(--c-night-rgb) / 0.85));
-  color: var(--c-paper);
-  font-size: 12px;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-.zodiac-card-cap strong {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
 .screen-zodiac .screen-statement em {
   color: inherit;
 }

@@ -17,6 +17,27 @@ export type MediaRef = number | Media | null | undefined
 export const media = (ref: MediaRef): Media | null =>
   ref && typeof ref === 'object' ? ref : null
 
+// A media item as a page cover (photo or video) for components/BioHeroVideo.
+export function coverFile(ref: MediaRef): { src: string; video: boolean; srcSet: string | null } | null {
+  const m = media(ref)
+  if (!m?.url) return null
+  if (m.mimeType?.startsWith('video/')) return { src: m.url, video: true, srcSet: null }
+  const srcSet = [
+    m.sizes?.large?.url && `${m.sizes.large.url} ${m.sizes.large.width}w`,
+    m.width && `${m.url} ${m.width}w`,
+  ]
+    .filter(Boolean)
+    .join(', ')
+  return { src: m.sizes?.large?.url || m.url, video: false, srcSet: srcSet || null }
+}
+
+// Lines of a textarea, one item per non-empty line.
+export const lines = (text?: string | null) =>
+  (text || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+
 export const paragraphs = (text?: string | null) =>
   (text || '')
     .split(/\n\s*\n/)
