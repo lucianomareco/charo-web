@@ -34,7 +34,6 @@ export const textFields: TextField[] = [
   f('platformInstagram', 'platforms.instagram', 'home', 'Tarjeta Instagram', 'Instagram card'),
   f('platformYoutube', 'platforms.youtube', 'home', 'Tarjeta YouTube', 'YouTube card'),
   f('platformSoundcloud', 'platforms.soundcloud', 'home', 'Tarjeta SoundCloud', 'SoundCloud card'),
-  f('platformSpotify', 'platforms.spotify', 'home', 'Tarjeta Spotify', 'Spotify card'),
   f('fullBio', 'fullBio', 'home', 'Pantalla 2 · Botón Leer bio', 'Screen 2 · Read bio button'),
   f('screenBio', 'screenBio', 'home', 'Pantalla 2 · Nombre (lectores de pantalla)', 'Screen 2 · Name (screen readers)'),
   f('trusted', 'trusted', 'home', 'Pantalla 3 · Nombre (lectores de pantalla)', 'Screen 3 · Name (screen readers)'),

@@ -564,7 +564,6 @@ export interface Site {
     instagram?: string | null;
     youtube?: string | null;
     soundcloud?: string | null;
-    spotify?: string | null;
   };
   /**
    * The five colors the whole site is built from. Pick a palette or make your own.
@@ -613,7 +612,6 @@ export interface Site {
     platformInstagram?: string | null;
     platformYoutube?: string | null;
     platformSoundcloud?: string | null;
-    platformSpotify?: string | null;
     fullBio?: string | null;
     screenBio?: string | null;
     trusted?: string | null;
@@ -830,7 +828,6 @@ export interface SiteSelect<T extends boolean = true> {
         instagram?: T;
         youtube?: T;
         soundcloud?: T;
-        spotify?: T;
       };
   palette?:
     | T
@@ -862,7 +859,6 @@ export interface SiteSelect<T extends boolean = true> {
         platformInstagram?: T;
         platformYoutube?: T;
         platformSoundcloud?: T;
-        platformSpotify?: T;
         fullBio?: T;
         screenBio?: T;
         trusted?: T;

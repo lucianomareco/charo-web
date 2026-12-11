@@ -15,6 +15,7 @@ import * as migration_20261210_120000_site_texts from './20261210_120000_site_te
 import * as migration_20261210_200000_music_sets from './20261210_200000_music_sets';
 import * as migration_20261211_000000_scorpio_video from './20261211_000000_scorpio_video';
 import * as migration_20261211_120000_orbit_gallery from './20261211_120000_orbit_gallery';
+import * as migration_20261211_180000_hero_sunset from './20261211_180000_hero_sunset';
 
 export const migrations = [
   {
@@ -101,5 +102,10 @@ export const migrations = [
     up: migration_20261211_120000_orbit_gallery.up,
     down: migration_20261211_120000_orbit_gallery.down,
     name: '20261211_120000_orbit_gallery',
+  },
+  {
+    up: migration_20261211_180000_hero_sunset.up,
+    down: migration_20261211_180000_hero_sunset.down,
+    name: '20261211_180000_hero_sunset',
   },
 ];

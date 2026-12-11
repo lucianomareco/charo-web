@@ -212,7 +212,7 @@ export async function BioPage({ home, site, t, locale }: P) {
             <article className="bio2-panel bio2-panel-music" id="music">
               <Squares />
               <h2 className="bio2-label">{music?.heading || t.listen}</h2>
-              <SetsGallery sets={sets} labels={{ play: t.setPlay, prev: t.setPrev, next: t.next }} />
+              <SetsGallery sets={sets} labels={{ play: t.setPlay }} />
               <div className="bio2-platforms">
                 {socials
                   .filter(([k]) => k !== 'instagram')

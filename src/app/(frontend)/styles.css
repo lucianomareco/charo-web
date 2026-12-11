@@ -2851,37 +2851,24 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   color: var(--hot);
 }
 
-/* live sets: sideways gallery inside the music panel */
+/* live sets: one under the other inside the music panel. A row is the cover
+   beside its title; pressing play opens it to the full width with the player. */
 .sets {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-inline: -12px;
-}
-.sets-track {
-  display: flex;
-  gap: 10px;
-  padding: 0 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 12px;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.sets-track::-webkit-scrollbar {
-  display: none;
-}
-.sets-track.is-dragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  user-select: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .set-card {
-  display: flex;
-  flex: 0 0 84%;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  scroll-snap-align: start;
+  padding: 16px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.set-card:last-child {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 .set-media {
   position: relative;
@@ -2926,29 +2913,29 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   object-fit: cover;
   filter: blur(28px) brightness(0.55);
 }
-.set-play:hover .set-cover {
+.set-card:hover .set-cover {
   transform: scale(1.04);
   filter: none;
 }
 .set-play .yt-play {
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
-  box-shadow: 0 0 0 10px rgb(var(--c-accent-rgb) / 0.2);
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  box-shadow: 0 0 0 8px rgb(var(--c-accent-rgb) / 0.2);
 }
 .set-play .yt-play::after {
-  left: 26px;
-  top: 20px;
-  border-width: 12px 0 12px 19px;
+  left: 21px;
+  top: 16px;
+  border-width: 10px 0 10px 16px;
 }
 .set-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 .set-top {
   display: flex;
-  justify-content: space-between;
   gap: 12px;
   margin: 0;
   color: color-mix(in srgb, var(--c-night) 55%, var(--c-paper));
@@ -2962,7 +2949,7 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   overflow: hidden;
   font-size: 19px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -2972,37 +2959,43 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   color: color-mix(in srgb, var(--c-night) 55%, var(--c-paper));
   font-size: 13px;
 }
-.sets-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-}
-.sets-count {
-  margin-right: auto;
-  font-size: 12px;
-  opacity: 0.7;
-}
-.sets-nav button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+.set-cta {
+  align-self: flex-start;
+  margin-top: auto;
   padding: 0;
-  border: 1px solid currentColor;
+  border: 0;
   background: none;
   color: inherit;
-  font-size: 18px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.3s, color 0.3s, opacity 0.3s;
+  transition: color 0.3s;
 }
-.sets-nav button:hover:not(:disabled) {
-  background: var(--ink-2);
-  color: var(--paper);
+.set-card:hover .set-cta {
+  color: var(--hot);
 }
-.sets-nav button:disabled {
-  opacity: 0.25;
-  cursor: default;
+/* Wider screens: cover on the left, text on the right; playing, full width. */
+@media (min-width: 640px) {
+  .set-card {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+  .set-title {
+    font-size: 22px;
+    -webkit-line-clamp: 3;
+  }
+  .set-card.is-on {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .set-card.is-on .set-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+  }
 }
 
 /* 3 · press */
@@ -3239,20 +3232,6 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   .bio2-card {
     flex-basis: calc(40% - 10px);
   }
-  .sets {
-    margin-inline: -10px;
-  }
-  .sets-track {
-    padding-inline: 10px;
-    scroll-padding-inline: 10px;
-    cursor: grab;
-  }
-  .sets-nav {
-    padding-inline: 10px;
-  }
-  .set-card {
-    flex-basis: 78%;
-  }
   .bio2-close-body {
     padding: 0 10px 24px;
   }
@@ -3455,6 +3434,44 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
 .bio2-list-stacked .bio2-meta {
   max-width: none;
   text-align: left;
+}
+/* Bio page: the line-up and the sets each take a full row, so the tall list of
+   sets never leaves an empty half beside the short line-up. */
+@media (min-width: 900px) {
+  .bio2-panels:not(.bio2-panels-compact) > .bio2-panel-list,
+  .bio2-panels:not(.bio2-panels-compact) > .bio2-panel-music {
+    grid-column: 1 / -1;
+    min-height: auto;
+    padding-bottom: 56px;
+    border-left: 0;
+  }
+  .bio2-panels:not(.bio2-panels-compact) > .bio2-panel-list .bio2-list {
+    columns: 3;
+    column-gap: 32px;
+  }
+  .bio2-panel-music .set-card {
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    gap: 32px;
+    padding: 22px 0;
+  }
+  .bio2-panel-music .set-card.is-on {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bio2-panel-music .set-card.is-on .set-media {
+    max-height: 78svh;
+  }
+  .bio2-panel-music .set-body {
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .bio2-panel-music .set-title {
+    max-width: 24ch;
+    font-size: clamp(26px, 2.6vw, 40px);
+    line-height: 1;
+  }
+  .bio2-panel-music .set-place {
+    font-size: 15px;
+  }
 }
 @media (min-width: 900px) {
   .bio2-panels-compact .bio2-panel {

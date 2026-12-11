@@ -33,7 +33,6 @@ export const Site: GlobalConfig = {
         { name: 'instagram', type: 'text', label: 'Instagram' },
         { name: 'youtube', type: 'text', label: 'YouTube' },
         { name: 'soundcloud', type: 'text', label: 'SoundCloud' },
-        { name: 'spotify', type: 'text', label: 'Spotify' },
       ],
     },
     {

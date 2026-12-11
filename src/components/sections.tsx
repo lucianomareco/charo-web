@@ -34,7 +34,6 @@ export const socialIcons: Record<string, string> = {
   instagram: 'Instagram',
   youtube: 'YouTube',
   soundcloud: 'SoundCloud',
-  spotify: 'Spotify',
 }
 
 export const socialsOf = (site: Site) =>
@@ -100,7 +99,7 @@ export function MusicSection({ home, site }: P) {
   const { music } = home
   const ytId = youtubeId(music?.youtubeUrl)
   const socials = socialsOf(site)
-  if (!ytId && !music?.soundcloudUrl && !site.socials?.spotify) return null
+  if (!ytId && !music?.soundcloudUrl) return null
   return (
     <section id="music" className="section music">
       <h2 className="section-title">{music?.heading}</h2>

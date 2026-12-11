@@ -19,7 +19,7 @@ type Props = {
   socials?: [string, string][]
 }
 
-const NAMES: Record<string, string> = { instagram: 'Instagram', youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
+const NAMES: Record<string, string> = { instagram: 'Instagram', youtube: 'YouTube', soundcloud: 'SoundCloud' }
 
 // Stacked frame layout: colour W×H on top, matte (W/2)×(H/2) below it.
 const COLOR_V = 2 / 3 // share of the frame height taken by the colour part
@@ -39,8 +39,9 @@ void main(){
 
 // Where the DJ is (share of the frame width) in each shot of the hero video,
 // so narrow screens crop around her instead of the centre. [start s, x].
-// The hero is a single front shot (11 s loop whose end fades into its start).
-const SHOT_FOCUS: [number, number][] = [[0, 0.62]]
+// The hero is a single wide front shot (23 s loop whose end fades into its
+// start), with the DJ just right of centre.
+const SHOT_FOCUS: [number, number][] = [[0, 0.53]]
 
 function focusAt(time: number) {
   let x = 0.5

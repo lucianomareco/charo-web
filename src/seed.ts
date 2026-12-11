@@ -51,7 +51,6 @@ async function run() {
         instagram: 'https://www.instagram.com/callme.charo/',
         youtube: 'https://www.youtube.com/@deejaycharo',
         soundcloud: 'https://soundcloud.com/charodj',
-        spotify: 'https://open.spotify.com/user/misscharo',
       },
       seo: {
         title: 'CHARO · DJ & productora de eventos',
