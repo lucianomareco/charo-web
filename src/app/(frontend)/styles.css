@@ -1770,6 +1770,28 @@ html.has-cursor * {
   height: 100lvh;
 }
 
+/* Screens that hold still while their copy plays out (Motion.tsx ›
+   setupStage). CSS sticky, not a scripted pin: the browser keeps a sticky
+   screen in place on its own scrolling thread, so it never lags a frame behind
+   the finger or jumps when Safari's bars hide or show. --h is the screen's
+   height (set by script); a screen taller than the view sticks with its bottom
+   at the bottom of the view. */
+html.has-flow .screen-hold > .screen {
+  position: sticky;
+  top: min(0px, calc(100lvh - var(--h, 100lvh)));
+}
+html.has-flow .hold-charo {
+  height: calc(var(--h, 100lvh) + 70lvh);
+}
+html.has-flow .hold-booking {
+  height: calc(var(--h, 100lvh) + 100lvh);
+}
+@media (min-width: 768px) {
+  html.has-flow .hold-charo {
+    height: calc(var(--h, 100lvh) + 120lvh);
+  }
+}
+
 /* Content of a screen plays in once it has arrived. */
 html.has-flow .screen [data-in] {
   opacity: 0;

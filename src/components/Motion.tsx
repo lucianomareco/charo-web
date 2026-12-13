@@ -129,6 +129,24 @@ function setupStage(cleanups: (() => void)[]) {
   const html = document.documentElement
   html.classList.add('has-flow')
 
+  // Held screens (CSS sticky inside a taller .screen-hold): the hold needs the
+  // screen's own height, which grows past the view on short phones.
+  const holds = Array.from(stage.querySelectorAll<HTMLElement>('.screen-hold'))
+  const measure = () =>
+    holds.forEach((h) => {
+      const s = h.firstElementChild as HTMLElement | null
+      if (s) h.style.setProperty('--h', `${s.offsetHeight}px`)
+    })
+  measure()
+  const sizes = new ResizeObserver(() => {
+    measure()
+    ScrollTrigger.refresh()
+  })
+  holds.forEach((h) => h.firstElementChild && sizes.observe(h.firstElementChild))
+  // Scroll positions are read from the hold, which (unlike a stuck sticky
+  // screen) always sits where it is in the page.
+  const anchorOf = (s: HTMLElement) => (s.parentElement?.classList.contains('screen-hold') ? s.parentElement : s)
+
   const dim = document.createElement('div')
   dim.className = 'stack-dim'
   dim.setAttribute('aria-hidden', 'true')
@@ -136,11 +154,12 @@ function setupStage(cleanups: (() => void)[]) {
   const fade = gsap.fromTo(
     dim,
     { opacity: 0 },
-    { opacity: 0.6, ease: 'none', scrollTrigger: { trigger: screens[1], start: 'top bottom', end: 'top top', scrub: true } },
+    { opacity: 0.6, ease: 'none', scrollTrigger: { trigger: anchorOf(screens[1]), start: 'top bottom', end: 'top top', scrub: true } },
   )
 
   const splits: SplitText[] = []
   const triggers = screens.map((s, i) => {
+    const anchor = anchorOf(s)
     const st = s.querySelector<HTMLElement>('.screen-statement')
     const wipe = st ? makeWipe(st, splits) : null
     const word = s.querySelector<HTMLElement>('.booking-word')
@@ -163,8 +182,9 @@ function setupStage(cleanups: (() => void)[]) {
       const blocks = s.querySelectorAll('.screen-body > *')
       const chars = word ? SplitText.create(word, { type: 'chars' }) : null
       if (chars) splits.push(chars)
+      // The screen holds still (sticky) for the hold's extra height.
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: s, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 },
+        scrollTrigger: { trigger: anchor, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
       })
       tl.from(blocks, { xPercent: -30, autoAlpha: 0, ease: 'power2.out', stagger: 0.12, duration: 0.8 }, 0)
       // The last stretch of the hold keeps everything still.
@@ -176,7 +196,7 @@ function setupStage(cleanups: (() => void)[]) {
             filter: 'blur(14px)',
             ease: 'power2.out',
             stagger: 0.08,
-            scrollTrigger: { trigger: s, start: 'top 90%', end: 'top top', scrub: 0.6 },
+            scrollTrigger: { trigger: anchor, start: 'top 90%', end: 'top top', scrub: 0.6 },
           })
         : null
       cleanups.push(() => {
@@ -204,11 +224,12 @@ function setupStage(cleanups: (() => void)[]) {
       // text starts to leave. Phones: no still stretch.
       const desktop = window.matchMedia('(min-width: 768px)').matches
       const hold = desktop ? 0.4 : 0
+      // The screen holds still (sticky) from when its bottom reaches the bottom
+      // of the view until the hold runs out.
       const pin = ScrollTrigger.create({
-        trigger: s,
-        start: 'bottom bottom',
-        end: desktop ? '+=120%' : '+=70%',
-        pin: true,
+        trigger: anchor,
+        start: () => `top ${Math.min(0, window.innerHeight - s.offsetHeight)}px`,
+        end: 'bottom bottom',
         onUpdate: (self) => {
           if (returning && self.direction === 1) returning = false
           const progress = Math.max(0, (self.progress - hold) / (1 - hold))
@@ -241,7 +262,7 @@ function setupStage(cleanups: (() => void)[]) {
         gsap.set(blocks, { clearProps: 'all' })
       })
       return ScrollTrigger.create({
-        trigger: s,
+        trigger: anchor,
         start: 'top 55%',
         onEnter: () => {
           wipe?.timeScale(1)
@@ -262,6 +283,8 @@ function setupStage(cleanups: (() => void)[]) {
     fade.kill()
     splits.forEach((sp) => sp.revert())
     dim.remove()
+    sizes.disconnect()
+    holds.forEach((h) => h.style.removeProperty('--h'))
     screens.forEach((s) => s.classList.remove('is-active'))
     html.classList.remove('has-flow')
   })

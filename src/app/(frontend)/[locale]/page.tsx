@@ -101,6 +101,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           {/* 2 · BIO — laid out like productionportugal.com's second screen:
               big copy up top, a bracketed link band, the statement bottom-right. */}
+          {/* The hold gives screen 2 room to stay still (CSS sticky) while its
+              copy plays out; see Motion.tsx › setupStage. */}
+          <div className="screen-hold hold-charo">
           <section className="screen screen-charo" id="charo" aria-label={t.screenBio}>
             <div className="screen-body charo-body">
               <div className="charo-top">
@@ -142,6 +145,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               </div>
             </div>
           </section>
+          </div>
 
           </div>
 
@@ -223,6 +227,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           )}
 
           {/* 6 · BOOKING */}
+          <div className="screen-hold hold-booking">
           <section className="screen screen-booking" id="booking" aria-label={t.screenBooking}>
             {screens?.bookingImage ? (
               <>
@@ -279,6 +284,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               </div>
             </div>
           </section>
+          </div>
         </div>
       </div>
     </>
