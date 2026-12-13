@@ -40,17 +40,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const introLeft = [...named(residencies?.venues), ...named(career?.shows)]
   const introRight = [...named(career?.hotels), ...artists.map((a) => (a.country ? `${a.name} — ${a.country}` : a.name))]
   const links = navLinks(locale, t, true)
-  type Credit = { name: string; place?: string | null }
-  const lists = [
-    { key: 'residencies', label: t.counts.residencies, items: (residencies?.venues || []) as Credit[], max: 4 },
-    { key: 'hotels', label: t.counts.hotels, items: (career?.hotels || []) as Credit[], max: 5 },
-    {
-      key: 'brands',
-      label: t.counts.brands,
-      items: (career?.brands || []).map((b) => ({ name: b.name, place: b.detail })) as Credit[],
-      max: 4,
-    },
-  ].filter((l) => l.items.length)
+  // Shared the stage: the artists split in two rows (the first gets the extra one).
+  const stageHeading = lineup?.heading || t.sharedStage
+  const half = Math.ceil(artists.length / 2)
+  const stageRows = [artists.slice(0, half), artists.slice(half)].filter((r) => r.length)
   const careerHref = careerLink(locale)
   const zodiacHref = pageHref(locale, 'zodiac')
   // The Zodiac screen's reel shows the Zodiac gallery (photos and videos).
@@ -149,36 +142,45 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
           </div>
 
-          {/* 3 · TRUSTED BY: residencies, hotels and brands over the orange portrait. */}
-          <section className="screen screen-career" id="trayectoria" aria-label={t.trusted}>
+          {/* 3 · SHARED THE STAGE: the artists she played alongside (Home › lineup in
+              the admin), in two rows drifting in opposite directions over the orange portrait. */}
+          <section className="screen screen-career" id="trayectoria" aria-label={stageHeading}>
             {listenImage && (
               <div className="scene-photo career-photo" aria-hidden="true">
                 <Pic m={listenImage} sizes={COVER_SIZES} />
               </div>
             )}
             <div className="screen-shade career-shade" aria-hidden="true" />
-            <div className="screen-body career-body">
-              {lists.map((l, li) => (
-                <div key={l.key} className={`credit credit-${li + 1} credit-${l.key}`} data-in style={{ ['--i' as string]: li }}>
-                  <h3 className="credit-head">
-                    {l.label} <sup>({String(l.items.length).padStart(2, '0')})</sup>
+            <div className="screen-body career-body stage-body">
+              {artists.length > 0 && (
+                <div className="stage" data-in>
+                  <h3 className="credit-head stage-head">
+                    {stageHeading} <sup>({String(artists.length).padStart(2, '0')})</sup>
                   </h3>
-                  <ol>
-                    {l.items.slice(0, l.max).map((v, i) => (
-                      <li key={i}>
-                        <span className="credit-n">{String(i + 1).padStart(2, '0')}</span>
-                        <span className="credit-name">{v.name}</span>
-                        {v.place && <span className="credit-place">{v.place}</span>}
-                      </li>
+                  <ul className="sr-only">
+                    {artists.map((a, i) => (
+                      <li key={i}>{a.country ? `${a.name} (${a.country})` : a.name}</li>
                     ))}
-                  </ol>
-                  <a className="credit-more" href={careerHref}>
-                    {l.items.length > l.max ? `+${l.items.length - l.max} ${t.more}` : t.seeMore} →
-                  </a>
+                  </ul>
+                  {stageRows.map((row, r) => (
+                    <div key={r} className={`stage-row stage-row-${r + 1}`} aria-hidden="true">
+                      <div className="stage-track">
+                        {[0, 1].map((copy) => (
+                          <ul key={copy}>
+                            {row.map((a, i) => (
+                              <li key={i}>
+                                {a.name}
+                                {a.country && <small>{a.country}</small>}
+                              </li>
+                            ))}
+                          </ul>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-              {/* Phone: one link for the whole career instead of one per list. */}
-              <a className="scene-cta career-cta" href={careerHref} data-in>
+              )}
+              <a className="scene-cta stage-cta" href={careerHref} data-in>
                 [ {t.careerCta} ]
               </a>
             </div>

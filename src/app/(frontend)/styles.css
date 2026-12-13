@@ -2428,6 +2428,116 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   }
 }
 
+/* 3 · shared the stage: two rows of artist names drifting in opposite
+   directions, below her face. Overrides the old three-list grid. */
+.career-body.stage-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(14px, 2.6vh, 28px);
+}
+
+.stage-head {
+  margin-bottom: clamp(10px, 2vh, 20px);
+}
+
+.stage-row {
+  /* Full bleed: the names run from edge to edge of the screen. */
+  margin-inline: calc(var(--pad) * -1);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.stage-row + .stage-row {
+  margin-top: clamp(4px, 1vh, 10px);
+}
+
+.stage-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 46s linear infinite;
+}
+
+.stage-row-2 .stage-track {
+  animation-direction: reverse;
+  animation-duration: 52s;
+}
+
+.stage-track ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-track li {
+  display: flex;
+  align-items: flex-start;
+  padding-right: 0.7em;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.stage-track li::after {
+  content: '✦';
+  align-self: center;
+  margin-left: 0.7em;
+  font-size: 0.32em;
+  color: var(--c-accent);
+}
+
+.stage-track small {
+  margin-left: 0.3em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.26em;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+
+.stage-cta {
+  align-self: flex-start;
+}
+
+@media (hover: hover) {
+  .stage:hover .stage-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-track {
+    animation: none;
+  }
+  .stage-row {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .career-body.stage-body .stage-head {
+    font-size: clamp(1.3rem, 6.4vw, 2rem);
+    white-space: nowrap;
+  }
+  .stage-track li {
+    font-size: clamp(1.7rem, 9vw, 2.4rem);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* 4 · booking: over the set video */
 .screen-booking {
   background: var(--c-night);
