@@ -66,6 +66,11 @@ export default async function LocaleLayout({
     // The palette chosen in the admin arrives as CSS variables on <html>.
     <html lang={locale} className={nohemi.variable} style={palette as React.CSSProperties} suppressHydrationWarning>
       <body>
+        {/* A solid black band behind the phone's status bar. Safari 26 colours
+            that strip from a fixed element with a solid background at the top
+            of the page; the header's fading shade does not count, so without
+            this the page shows through there once scrolling starts. */}
+        <div className="top-tint" aria-hidden="true" />
         {/* Runs once, before the first paint (pages then change without a reload):
             arriving through the pink curtain keeps it up until Motion reveals, and on
             the home page the intro either plays or is skipped if already seen.

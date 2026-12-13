@@ -187,6 +187,25 @@ a {
 }
 
 /* ---------- header ---------- */
+.top-tint {
+  display: none;
+}
+/* Phones: a thin solid black bar over the top edge (over the header's
+   darkest part, so it does not show). Safari 26 colours the strip behind the
+   clock from the background colour of a fixed element touching the top; it
+   ignores the header's gradient, and the page shows through without this. */
+@media (max-width: 860px) {
+  .top-tint {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 51;
+    height: max(2px, env(safe-area-inset-top));
+    background-color: var(--c-night);
+    pointer-events: none;
+  }
+}
+
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -675,11 +694,16 @@ a {
   .hero {
     place-items: end center;
     padding: 0 20px calc(7vh + env(safe-area-inset-bottom));
+    /* Room kept clear at the bottom: the browser bars while they show, and
+       at least the height of Safari 26's floating bottom bar, which covers
+       the page without shrinking the view. The socials sit on it and the
+       logo above them. */
+    --hero-foot: calc(env(safe-area-inset-bottom) + max(100lvh - 100svh, 124px));
     /* The hero is as tall as the view with the bars hidden; lift the logo by
-       the bars' height so it shows while they are out (first load). Safari 26
-       floats its bar over the page without shrinking the view, so leave at
-       least room for that bar too (the safe area, now real under viewport-fit=cover, is the home indicator below it). */
-    padding-bottom: calc(4svh + env(safe-area-inset-bottom) + max(100lvh - 100svh, 56px));
+       the bars' height so it shows while they are out (first load). On top of
+       that, Safari 26 floats its bottom bar over the page, so leave room for
+       it as well (the safe area is the home indicator below the bar). */
+    padding-bottom: calc(var(--hero-foot) + 32px + 3svh);
   }
   .hero-content {
     z-index: 1;
@@ -727,7 +751,7 @@ a {
   }
   /* No scroll cue on phones: the icons sit at the bottom of the hero. */
   .hero-socials {
-    bottom: calc(28px + env(safe-area-inset-bottom));
+    bottom: var(--hero-foot);
   }
 }
 
