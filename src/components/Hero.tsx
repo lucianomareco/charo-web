@@ -160,6 +160,8 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
 export function Hero({ t, videoUrl, layeredUrl: layeredSrc, posterUrl, logoUrl, links = [], socials = [] }: Props) {
   // Phones that cannot decode the stacked 1920×1620 clip fall back to the plain one.
   const [plain, setPlain] = useState(false)
+  // Autoplay refused (iOS Low Power Mode, data saver): show a play button.
+  const [blocked, setBlocked] = useState(false)
   const layeredUrl = plain ? null : layeredSrc
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
@@ -202,8 +204,12 @@ export function Hero({ t, videoUrl, layeredUrl: layeredSrc, posterUrl, logoUrl, 
     const v = videoRef.current
     if (!v) return
     const go = () => {
-      if (v.paused) v.play().catch(() => {})
+      if (v.paused)
+        v.play().catch((e) => {
+          if (e?.name === 'NotAllowedError') setBlocked(true)
+        })
     }
+    const playing = () => setBlocked(false)
     // Autoplay can be refused (iOS Low Power Mode, data saver): the first touch starts it.
     const kick = () => {
       go()
@@ -219,12 +225,14 @@ export function Hero({ t, videoUrl, layeredUrl: layeredSrc, posterUrl, logoUrl, 
     v.addEventListener('canplay', go)
     v.addEventListener('loadeddata', go)
     v.addEventListener('error', failed)
+    v.addEventListener('playing', playing)
     window.addEventListener('pointerdown', kick, { passive: true })
     window.addEventListener('touchend', kick, { passive: true })
     return () => {
       v.removeEventListener('canplay', go)
       v.removeEventListener('loadeddata', go)
       v.removeEventListener('error', failed)
+      v.removeEventListener('playing', playing)
       window.removeEventListener('pointerdown', kick)
       window.removeEventListener('touchend', kick)
     }
@@ -314,6 +322,13 @@ export function Hero({ t, videoUrl, layeredUrl: layeredSrc, posterUrl, logoUrl, 
         </div>
       )}
       <div className="hero-shade" />
+      {blocked && (
+        <button type="button" className="hero-play" aria-label={t.setPlay} onClick={() => void videoRef.current?.play().catch(() => {})}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+          </svg>
+        </button>
+      )}
       {socials.length > 0 && (
         <ul className="hero-socials">
           {socials.map(([k, url]) => (

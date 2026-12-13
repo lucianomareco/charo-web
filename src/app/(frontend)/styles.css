@@ -600,6 +600,56 @@ a {
     linear-gradient(90deg, rgb(var(--c-deep-rgb) / 0.2), transparent 60%);
 }
 
+/* Shown only when the browser refuses autoplay (e.g. iOS Low Power Mode). */
+.hero-play {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 1px solid rgb(var(--c-paper-rgb) / 0.4);
+  border-radius: 50%;
+  background: rgb(var(--c-night-rgb) / 0.35);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--c-paper);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: heroPlayIn 0.6s var(--ease) both;
+}
+.hero-play::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--c-accent-rgb) / 0.7);
+  animation: heroPlayPulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+.hero-play svg {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .hero-play:hover {
+    color: var(--c-accent);
+    border-color: rgb(var(--c-accent-rgb) / 0.7);
+  }
+}
+@keyframes heroPlayIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+}
+@keyframes heroPlayPulse {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+
 .hero-title {
   margin: 0;
   line-height: 0;
