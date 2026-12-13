@@ -1,7 +1,7 @@
 'use client'
 
 import { playMusic } from '@/lib/music'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { UNMUTE_EVENT } from '@/lib/intro'
 import { SocialIcon } from './SocialIcon'
 import type { UI } from '@/lib/i18n'
@@ -123,9 +123,15 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
       crop = coverCrop(vw, vh, bgCanvas.width, bgCanvas.height, focusAt(video.currentTime))
       bg?.drawImage(video, crop[0] * vw, crop[1] * vh, crop[2] * vw, crop[3] * vh, 0, 0, bgCanvas.width, bgCanvas.height)
       if (gl && program) {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
-        gl.uniform4f(cropLoc, crop[0], crop[1], crop[2], crop[3])
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        try {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
+          gl.uniform4f(cropLoc, crop[0], crop[1], crop[2], crop[3])
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        } catch {
+          // Cross-origin refusal or a lost context: the background alone still shows the full frame.
+          program = null
+          fgCanvas.hidden = true
+        }
       }
       bgCanvas.parentElement?.classList.add('is-live')
       onFirstFrame()
@@ -151,7 +157,10 @@ function startLayers(video: HTMLVideoElement, bgCanvas: HTMLCanvasElement, fgCan
   }
 }
 
-export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [], socials = [] }: Props) {
+export function Hero({ t, videoUrl, layeredUrl: layeredSrc, posterUrl, logoUrl, links = [], socials = [] }: Props) {
+  // Phones that cannot decode the stacked 1920×1620 clip fall back to the plain one.
+  const [plain, setPlain] = useState(false)
+  const layeredUrl = plain ? null : layeredSrc
   const videoRef = useRef<HTMLVideoElement>(null)
   const bgRef = useRef<HTMLCanvasElement>(null)
   const fgRef = useRef<HTMLCanvasElement>(null)
@@ -195,12 +204,29 @@ export function Hero({ t, videoUrl, layeredUrl, posterUrl, logoUrl, links = [], 
     const go = () => {
       if (v.paused) v.play().catch(() => {})
     }
+    // Autoplay can be refused (iOS Low Power Mode, data saver): the first touch starts it.
+    const kick = () => {
+      go()
+      if (!v.paused) {
+        window.removeEventListener('pointerdown', kick)
+        window.removeEventListener('touchend', kick)
+      }
+    }
+    const failed = () => {
+      if (layeredUrl) setPlain(true)
+    }
     go()
     v.addEventListener('canplay', go)
     v.addEventListener('loadeddata', go)
+    v.addEventListener('error', failed)
+    window.addEventListener('pointerdown', kick, { passive: true })
+    window.addEventListener('touchend', kick, { passive: true })
     return () => {
       v.removeEventListener('canplay', go)
       v.removeEventListener('loadeddata', go)
+      v.removeEventListener('error', failed)
+      window.removeEventListener('pointerdown', kick)
+      window.removeEventListener('touchend', kick)
     }
   }, [layeredUrl, videoUrl])
 
