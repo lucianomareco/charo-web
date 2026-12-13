@@ -353,7 +353,14 @@ a {
     position: absolute;
     inset: 0 0 -48px;
     z-index: -1;
-    background: linear-gradient(180deg, rgb(var(--c-night-rgb) / 0.95), rgb(var(--c-night-rgb) / 0.7) 50%, transparent);
+    /* Solid black under the status bar, then the shade fades out. */
+    background: linear-gradient(
+      180deg,
+      var(--c-night) env(safe-area-inset-top),
+      rgb(var(--c-night-rgb) / 0.95) env(safe-area-inset-top),
+      rgb(var(--c-night-rgb) / 0.7) 50%,
+      transparent
+    );
     pointer-events: none;
     transition: opacity 0.3s;
   }
@@ -669,8 +676,10 @@ a {
     place-items: end center;
     padding: 0 20px calc(7vh + env(safe-area-inset-bottom));
     /* The hero is as tall as the view with the bars hidden; lift the logo by
-       the bars' height so it shows while they are out (first load). */
-    padding-bottom: calc(7svh + env(safe-area-inset-bottom) + 100lvh - 100svh);
+       the bars' height so it shows while they are out (first load). Safari 26
+       floats its bar over the page without shrinking the view, so leave at
+       least room for that bar too (the safe area, now real under viewport-fit=cover, is the home indicator below it). */
+    padding-bottom: calc(4svh + env(safe-area-inset-bottom) + max(100lvh - 100svh, 56px));
   }
   .hero-content {
     z-index: 1;

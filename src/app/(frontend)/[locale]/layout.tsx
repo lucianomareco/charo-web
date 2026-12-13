@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import localFont from 'next/font/local'
 import { INTRO_SEEN_KEY } from '@/lib/intro'
@@ -24,6 +24,14 @@ const nohemi = localFont({
     { path: '../../fonts/nohemi/Nohemi-SemiBold.woff2', weight: '600', style: 'normal' },
   ],
 })
+
+// The page runs under the phone's status bar (viewport-fit=cover), so the
+// header's dark shade covers that strip too; Safari 26 otherwise shows the page
+// scrolling behind the clock. The theme colour paints the browser chrome.
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: '#0b0710',
+}
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
