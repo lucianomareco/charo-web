@@ -57,7 +57,7 @@ function ListPanel({
   )
 }
 
-// Career (it used to be its own page): residencies, hotels, shows and brands as numbered lists.
+// Career (it used to be its own page): shows, hotels, residencies and brands as numbered lists.
 function CareerPanels({ home, t }: Pick<P, 'home' | 't'>) {
   const { residencies, career } = home
   const venues = (residencies?.venues || []).map((v) => ({ id: v.id, name: v.name, meta: v.place }))
@@ -67,9 +67,9 @@ function CareerPanels({ home, t }: Pick<P, 'home' | 't'>) {
   if (!venues.length && !hotels.length && !shows.length && !brands.length) return null
   return (
     <div className="bio2-panels bio2-panels-compact bio2-career" id={CAREER_ANCHOR} aria-label={t.nav.career}>
-      <ListPanel label={residencies?.heading || t.counts.residencies} body={residencies?.body} items={venues} />
-      <ListPanel label={career?.hotelsHeading || t.hotels} body={career?.hotelsBody} items={hotels} />
       <ListPanel label={career?.heading || t.shows} items={shows} />
+      <ListPanel label={career?.hotelsHeading || t.hotels} body={career?.hotelsBody} items={hotels} />
+      <ListPanel label={residencies?.heading || t.counts.residencies} body={residencies?.body} items={venues} />
       <ListPanel label={career?.brandsHeading || t.brands} items={brands} stacked />
     </div>
   )
