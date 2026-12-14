@@ -2428,114 +2428,92 @@ html.has-flow .screen-charo:not(.is-active) [data-in] {
   }
 }
 
-/* 3 · shared the stage: two rows of artist names drifting in opposite
-   directions, below her face. Overrides the old three-list grid. */
-.career-body.stage-body {
+/* 3 · shared the stage: one numbered column, like the bio page's list.
+   Left on wide screens so her face stays clear; the screen grows if the
+   list is longer than it. Overrides the old three-list grid. */
+.screen-career {
+  height: auto;
+  min-height: 100svh;
+  min-height: 100lvh;
+}
+
+.career-body.lineup-body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  align-items: flex-start;
   gap: clamp(14px, 2.6vh, 28px);
 }
 
-.stage-head {
-  margin-bottom: clamp(10px, 2vh, 20px);
+.lineup {
+  width: min(100%, 820px);
 }
 
-.stage-row {
-  /* Full bleed: the names run from edge to edge of the screen. */
-  margin-inline: calc(var(--pad) * -1);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+.career-body .lineup-head {
+  font-size: clamp(1.6rem, 2.2vw, 2.5rem);
+  white-space: nowrap;
 }
 
-.stage-row + .stage-row {
-  margin-top: clamp(4px, 1vh, 10px);
-}
-
-.stage-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 46s linear infinite;
-}
-
-.stage-row-2 .stage-track {
-  animation-direction: reverse;
-  animation-duration: 52s;
-}
-
-.stage-track ul {
-  display: flex;
+.lineup-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.stage-track li {
-  display: flex;
-  align-items: flex-start;
-  padding-right: 0.7em;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.8rem);
-  line-height: 1.05;
-  white-space: nowrap;
-}
-
-.stage-track li::after {
-  content: '✦';
-  align-self: center;
-  margin-left: 0.7em;
-  font-size: 0.32em;
-  color: var(--c-accent);
-}
-
-.stage-track small {
-  margin-left: 0.3em;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.26em;
-  letter-spacing: 0.04em;
-  opacity: 0.65;
-}
-
-.stage-cta {
-  align-self: flex-start;
-}
-
-@media (hover: hover) {
-  .stage:hover .stage-track {
-    animation-play-state: paused;
+/* Desktop: two columns, so the list stays low, under her face. */
+@media (min-width: 768px) {
+  .lineup-list {
+    columns: 2;
+    column-gap: clamp(28px, 4vw, 64px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stage-track {
-    animation: none;
-  }
-  .stage-row {
-    overflow-x: auto;
-  }
+.lineup-list li {
+  break-inside: avoid;
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(var(--c-paper-rgb) / 0.18);
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1;
+}
+
+.lineup-n,
+.lineup-meta {
+  color: rgb(var(--c-paper-rgb) / 0.55);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.lineup-name {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
 
 @media (max-width: 767px) {
-  .career-body.stage-body .stage-head {
+  .lineup {
+    width: 100%;
+  }
+  .career-body.lineup-body .lineup-head {
     font-size: clamp(1.3rem, 6.4vw, 2rem);
     white-space: nowrap;
   }
-  .stage-track li {
-    font-size: clamp(1.7rem, 9vw, 2.4rem);
+  .lineup-list li {
+    padding: 7px 0;
   }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+  /* Phone: the photo keeps one screen of height and the list starts under
+     her face, running past the photo onto the night background if needed. */
+  .screen-career .career-photo,
+  .screen-career .career-shade {
+    bottom: auto;
+    height: 100lvh;
+  }
+  .career-body.lineup-body {
+    padding-top: 50lvh;
+  }
 }
 
 /* 4 · booking: over the set video */

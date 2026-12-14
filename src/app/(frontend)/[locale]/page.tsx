@@ -40,10 +40,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const introLeft = [...named(residencies?.venues), ...named(career?.shows)]
   const introRight = [...named(career?.hotels), ...artists.map((a) => (a.country ? `${a.name} — ${a.country}` : a.name))]
   const links = navLinks(locale, t, true)
-  // Shared the stage: the artists split in two rows (the first gets the extra one).
   const stageHeading = lineup?.heading || t.sharedStage
-  const half = Math.ceil(artists.length / 2)
-  const stageRows = [artists.slice(0, half), artists.slice(half)].filter((r) => r.length)
   const careerHref = careerLink(locale)
   const zodiacHref = pageHref(locale, 'zodiac')
   // The Zodiac screen's reel shows the Zodiac gallery (photos and videos).
@@ -143,7 +140,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </div>
 
           {/* 3 · SHARED THE STAGE: the artists she played alongside (Home › lineup in
-              the admin), in two rows drifting in opposite directions over the orange portrait. */}
+              the admin), one column like on the bio page, over the orange portrait. */}
           <section className="screen screen-career" id="trayectoria" aria-label={stageHeading}>
             {listenImage && (
               <div className="scene-photo career-photo" aria-hidden="true">
@@ -151,36 +148,24 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               </div>
             )}
             <div className="screen-shade career-shade" aria-hidden="true" />
-            <div className="screen-body career-body stage-body">
+            <div className="screen-body career-body lineup-body">
               {artists.length > 0 && (
-                <div className="stage" data-in>
-                  <h3 className="credit-head stage-head">
+                <div className="lineup" data-in>
+                  <h3 className="credit-head lineup-head">
                     {stageHeading} <sup>({String(artists.length).padStart(2, '0')})</sup>
                   </h3>
-                  <ul className="sr-only">
+                  <ol className="lineup-list">
                     {artists.map((a, i) => (
-                      <li key={i}>{a.country ? `${a.name} (${a.country})` : a.name}</li>
+                      <li key={a.id || i}>
+                        <span className="lineup-n">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="lineup-name">{a.name}</span>
+                        {a.country && <span className="lineup-meta">{a.country}</span>}
+                      </li>
                     ))}
-                  </ul>
-                  {stageRows.map((row, r) => (
-                    <div key={r} className={`stage-row stage-row-${r + 1}`} aria-hidden="true">
-                      <div className="stage-track">
-                        {[0, 1].map((copy) => (
-                          <ul key={copy}>
-                            {row.map((a, i) => (
-                              <li key={i}>
-                                {a.name}
-                                {a.country && <small>{a.country}</small>}
-                              </li>
-                            ))}
-                          </ul>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                  </ol>
                 </div>
               )}
-              <a className="scene-cta stage-cta" href={careerHref} data-in>
+              <a className="scene-cta lineup-cta" href={careerHref} data-in>
                 [ {t.careerCta} ]
               </a>
             </div>
