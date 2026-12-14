@@ -40,7 +40,8 @@ function ListPanel({
     <article className="bio2-panel bio2-panel-list">
       <Squares />
       <h2 className="bio2-label">
-        {label} ({pad(items.length)})
+        {/* With a closing line ("+ otros") the count reads 17+. */}
+        {label} ({pad(items.length)}{more ? '+' : ''})
       </h2>
       {paragraphs(body).map((p, i) => (
         <p key={i} className="bio2-sub">
@@ -208,7 +209,9 @@ export async function BioPage({ home, site, t, locale }: P) {
           {!!artists.length && (
             <article className="bio2-panel bio2-panel-list">
               <Squares />
-              <h2 className="bio2-label">{lineup?.heading}</h2>
+              <h2 className="bio2-label">
+                {lineup?.heading} ({pad(artists.length)}+)
+              </h2>
               <ol className="bio2-list">
                 {artists.map((a, i) => (
                   <li key={a.id}>

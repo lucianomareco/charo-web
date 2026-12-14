@@ -152,7 +152,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               {artists.length > 0 && (
                 <div className="lineup" data-in>
                   <h3 className="credit-head lineup-head">
-                    {stageHeading} <sup>({String(artists.length).padStart(2, '0')})</sup>
+                    {stageHeading} <sup>({String(artists.length).padStart(2, '0')}+)</sup>
                   </h3>
                   <ol className="lineup-list">
                     {artists.map((a, i) => (
