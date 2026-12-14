@@ -517,6 +517,10 @@ export interface Home {
           id?: string | null;
         }[]
       | null;
+    /**
+     * Shown after the shows. Leave empty to hide it.
+     */
+    showsMore?: string | null;
     hotelsHeading?: string | null;
     hotelsBody?: string | null;
     hotels?:
@@ -784,6 +788,7 @@ export interface HomeSelect<T extends boolean = true> {
               place?: T;
               id?: T;
             };
+        showsMore?: T;
         hotelsHeading?: T;
         hotelsBody?: T;
         hotels?:

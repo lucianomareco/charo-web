@@ -347,8 +347,18 @@ export const Home: GlobalConfig = {
           name: 'career',
           label: L('Trayectoria', 'Career'),
           fields: [
-            heading('Presentaciones', 'Shows'),
+            heading('Últimas presentaciones', 'Latest shows'),
             venueList('shows', 'Presentaciones', 'Shows'),
+            {
+              name: 'showsMore',
+              label: L('Última línea de la lista', 'Last line of the list'),
+              type: 'text',
+              localized: true,
+              admin: {
+                placeholder: '+ otros / + more',
+                description: L('Se muestra al final de las presentaciones. Vacío para ocultarla.', 'Shown after the shows. Leave empty to hide it.'),
+              },
+            },
             { name: 'hotelsHeading', label: L('Título hoteles', 'Hotels title'), type: 'text', localized: true },
             { name: 'hotelsBody', label: L('Texto hoteles', 'Hotels text'), type: 'textarea', localized: true },
             venueList('hotels', 'Hoteles', 'Hotels'),

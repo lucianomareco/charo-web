@@ -20,6 +20,7 @@ import * as migration_20261211_190000_hero_sunset_cut from './20261211_190000_he
 import * as migration_20261211_200000_editions_no_image from './20261211_200000_editions_no_image';
 import * as migration_20261211_210000_page_covers from './20261211_210000_page_covers';
 import * as migration_20261211_220000_cover_dots from './20261211_220000_cover_dots';
+import * as migration_20261213_200000_latest_shows from './20261213_200000_latest_shows';
 
 export const migrations = [
   {
@@ -131,5 +132,10 @@ export const migrations = [
     up: migration_20261211_220000_cover_dots.up,
     down: migration_20261211_220000_cover_dots.down,
     name: '20261211_220000_cover_dots',
+  },
+  {
+    up: migration_20261213_200000_latest_shows.up,
+    down: migration_20261213_200000_latest_shows.down,
+    name: '20261213_200000_latest_shows',
   },
 ];

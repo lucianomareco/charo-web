@@ -26,11 +26,14 @@ function ListPanel({
   body,
   items,
   stacked,
+  more,
 }: {
   label: string
   body?: string | null
   items: Item[]
   stacked?: boolean
+  /** Closing row after the numbered items, e.g. "+ otros". */
+  more?: string | null
 }) {
   if (!items.length) return null
   return (
@@ -52,6 +55,12 @@ function ListPanel({
             {v.meta && <span className="bio2-meta">{v.meta}</span>}
           </li>
         ))}
+        {more && (
+          <li className="bio2-more">
+            <span className="bio2-n" aria-hidden="true" />
+            <span className="bio2-name">{more}</span>
+          </li>
+        )}
       </ol>
     </article>
   )
@@ -67,7 +76,7 @@ function CareerPanels({ home, t }: Pick<P, 'home' | 't'>) {
   if (!venues.length && !hotels.length && !shows.length && !brands.length) return null
   return (
     <div className="bio2-panels bio2-panels-compact bio2-career" id={CAREER_ANCHOR} aria-label={t.nav.career}>
-      <ListPanel label={career?.heading || t.shows} items={shows} />
+      <ListPanel label={career?.heading || t.shows} items={shows} more={career?.showsMore} />
       <ListPanel label={career?.hotelsHeading || t.hotels} body={career?.hotelsBody} items={hotels} />
       <ListPanel label={residencies?.heading || t.counts.residencies} body={residencies?.body} items={venues} />
       <ListPanel label={career?.brandsHeading || t.brands} items={brands} stacked />
